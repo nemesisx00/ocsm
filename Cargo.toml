@@ -1,26 +1,65 @@
 [package]
 authors = ["Peter Lunneberg"]
+description = "A free, open source desktop application for managing TTRPG character sheets."
 edition = "2024"
 name = "ocsm"
 publish = false
 version = "0.1.0"
 
+[package.metadata.appimage]
+assets = [ "assets" ]
+desktop_entry = "ocsm.desktop"
+#icon = "assets/icon.png"
+
 [dependencies]
+cofd = { workspace = true }
+components = { workspace = true }
+data = { workspace = true }
+
+anyhow = { workspace = true }
+bytes = { workspace = true }
+chrono = { workspace = true }
+directories = { workspace = true }
+freya = { workspace = true }
+itertools = { workspace = true }
+rfd = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_with = { workspace = true }
+strum = { workspace = true }
+strum_macros = { workspace = true }
+warnings = { workspace = true }
+
+[lints]
+workspace = true
+
+[workspace]
+resolver = "3"
+members = [
+	"crates/ocsm-cofd",
+	"crates/ocsm-components",
+	"crates/ocsm-data",
+]
+
+[workspace.dependencies]
+cofd = { package="ocsm-cofd", path = "crates/ocsm-cofd", version = "0.1.0" }
+components = { package="ocsm-components", path = "crates/ocsm-components", version = "0.1.0" }
+data = { package="ocsm-data", path = "crates/ocsm-data", version = "0.1.0" }
+
 anyhow = "1"
 bytes = "1"
 chrono = { version = "0", features = [ "serde" ] }
-dioxus = "0"
-dioxus-core = "0"
 directories = "5"
+freya = { version = "0.5", features = [ "icons-lucide", "radio" ] }
 itertools = "0"
-freya = { git = "https://github.com/marc2332/freya" }
 rfd = "0"
 serde = { version = "1", features = [ "derive" ] }
 serde_json = "1"
 serde_with = "3"
 strum = "0"
 strum_macros = "0"
+warnings = "0.2.1"
 
-[lints.rust]
+[workspace.lints.rust]
 non_snake_case = "allow"
 non_upper_case_globals = "allow"

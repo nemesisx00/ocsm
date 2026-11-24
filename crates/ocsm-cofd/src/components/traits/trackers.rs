@@ -1,0 +1,107 @@
+use components::stateful::StatefulTrack;
+use data::game::GameSystem;
+use data::stateful::{StatefulMode, StatefulValue};
+use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
+	ContainerWithContentExt};
+use freya::elements::rect::rect;
+use freya::prelude::{Component, IntoElement, WritableUtils, use_side_effect,
+	use_state};
+use freya::radio::use_radio;
+use freya::torin::alignment::Alignment;
+use freya::torin::direction::Direction;
+use freya::torin::size::Size;
+
+use crate::data::sheet::CofdSheet;
+
+#[derive(Clone, PartialEq)]
+pub struct CofdTrackersElement;
+
+impl Component for CofdTrackersElement
+{
+	fn render(&self) -> impl IntoElement
+	{
+		let mut sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		
+		let health = use_state(|| sheet.read().health);
+		let mut healthMax = use_state(|| sheet.read().calculateMaxHealth());
+		let integrity = use_state(|| StatefulValue::from(sheet.read().integrity));
+		let willpower = use_state(|| StatefulValue::from(sheet.read().willpower));
+		let mut willpowerMax = use_state(|| sheet.read().calculateMaxWillpower());
+		
+		let buttonsPerRow = 10u64;
+		let integrityMax = 10u64;
+		
+		use_side_effect(move || healthMax.set_if_modified(sheet.read().calculateMaxHealth()));
+		use_side_effect(move || willpowerMax.set_if_modified(sheet.read().calculateMaxWillpower()));
+		
+		use_side_effect(move || {
+			sheet.write().health = health();
+			sheet.write().integrity = integrity().one;
+			sheet.write().willpower = willpower().one;
+		});
+		
+		return rect()
+			.direction(Direction::Horizontal)
+			.main_align(Alignment::Center)
+			.width(Size::flex(1.0))
+			
+			.child(
+				rect()
+					.cross_align(Alignment::Center)
+					.direction(Direction::Vertical)
+					.spacing(5.0)
+					.width(Size::percent(33.0))
+					
+					.child("Health")
+					
+					.child(
+						StatefulTrack::new(health)
+							.buttonsPerRow(buttonsPerRow)
+							.mode(StatefulMode::BoxThree)
+							.maximumValue(healthMax())
+					)
+			)
+			
+			.child(
+				rect()
+					.cross_align(Alignment::Center)
+					.direction(Direction::Vertical)
+					.spacing(10.0)
+					.width(Size::percent(34.0))
+					
+					.child("Willpower")
+					
+					.child(
+						StatefulTrack::new(willpower)
+							.buttonsPerRow(buttonsPerRow)
+							.mode(StatefulMode::BoxOne)
+							.maximumValue(willpowerMax())
+					)
+			)
+			
+			.child(
+				rect()
+					.cross_align(Alignment::Center)
+					.direction(Direction::Vertical)
+					.spacing(10.0)
+					.width(Size::percent(33.0))
+					
+					.child("Integrity")
+					
+					.child(
+						StatefulTrack::new(integrity)
+							.buttonsPerRow(buttonsPerRow)
+							.mode(StatefulMode::CircleOne)
+							.maximumValue(integrityMax)
+					)
+			);
+	}
+}
+
+impl CofdTrackersElement
+{
+	pub fn new() -> Self
+	{
+		return Self {};
+	}
+}

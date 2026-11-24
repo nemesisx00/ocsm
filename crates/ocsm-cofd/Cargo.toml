@@ -1,0 +1,27 @@
+[package]
+authors = ["Peter Lunneberg"]
+edition = "2024"
+name = "ocsm-cofd"
+publish = false
+version = "0.1.0"
+
+[dependencies]
+components = { workspace = true }
+data = { workspace = true }
+
+anyhow = { workspace = true }
+bytes = { workspace = true }
+chrono = { workspace = true }
+directories = { workspace = true }
+freya = { workspace = true }
+itertools = { workspace = true }
+rfd = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_with = { workspace = true }
+strum = { workspace = true }
+strum_macros = { workspace = true }
+warnings = { workspace = true }
+
+[lints]
+workspace = true
