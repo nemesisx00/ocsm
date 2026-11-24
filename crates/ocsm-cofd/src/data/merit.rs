@@ -5,12 +5,12 @@ pub struct Merit
 {
 	pub name: String,
 	pub description: Option<String>,
-	pub dots: u32,
+	pub dots: u64,
 }
 
 impl Merit
 {
-	pub fn update(&mut self, other: Merit)
+	pub fn update(&mut self, other: &Merit)
 	{
 		self.name = other.name.clone();
 		self.description = other.description.clone();

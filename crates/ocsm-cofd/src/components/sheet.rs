@@ -7,9 +7,11 @@ use freya::prelude::{Border, BorderAlignment, ChildrenExt, Component,
 use freya::torin::alignment::Alignment;
 use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
-use crate::components::{CofdEquipmentElement, CofdSpecialtiesElement, CofdWeaponsElement};
 use crate::components::details::CofdDetailsElement;
 use crate::components::info::{CofdAspirationsElement, CofdConditionsElement};
+use crate::components::inventory::{CofdEquipmentElement, CofdWeaponsElement};
+use crate::components::merits::CofdMeritsElement;
+use crate::components::skills::CofdSpecialtiesElement;
 use crate::components::traits::derived::CofdDerivedTraits;
 use crate::components::traits::element::CofdTraitsElement;
 
@@ -127,11 +129,12 @@ impl Component for CofdSheetElement
 					.child(
 						rect()
 							.content(Content::Flex)
-							.direction(Direction::Horizontal)
+							.direction(Direction::Vertical)
 							.spacing(15.0)
 							.width(Size::flex(1.0))
 							
 							.child(CofdSpecialtiesElement::new())
+							.child(CofdMeritsElement::new())
 					)
 			))
 			
