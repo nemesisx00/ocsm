@@ -1,12 +1,20 @@
+use components::buttons::IconButton;
 use data::constants::BorderColor;
+use data::enums::{ActiveContent, DataChannel};
 use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
-use freya::elements::extensions::{ContainerSizeExt, DecorationExt};
+use freya::elements::extensions::{ContainerPositionExt, ContainerSizeExt,
+	DecorationExt, TextStyleExt};
+use freya::elements::label::label;
+use freya::icons::lucide;
 use freya::prelude::{Border, BorderAlignment, ChildrenExt, Component,
-	ContainerWithContentExt, Content, Direction, IntoElement, WritableUtils, rect,
-	use_state};
+	ContainerWithContentExt, Content, Direction, FontWeight, IntoElement,
+	TextAlign, WritableUtils, rect, use_state};
+use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
+use freya::torin::position::Position;
 use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
+
 use crate::components::details::CofdDetailsElement;
 use crate::components::info::{CofdAspirationsElement, CofdConditionsElement};
 use crate::components::inventory::{CofdEquipmentElement, CofdWeaponsElement};
@@ -32,8 +40,10 @@ impl Component for CofdSheetElement
 {
 	fn render(&self) -> impl IntoElement
 	{
+		let mut currentContent = use_radio::<ActiveContent, DataChannel>(DataChannel::ActiveContent);
+		
 		let mut currentTab = use_state(|| TabNames::default());
-
+		
 		let tabButtonWidth = Size::px(175.0);
 		
 		return rect()
@@ -41,6 +51,31 @@ impl Component for CofdSheetElement
 			.direction(Direction::Vertical)
 			.main_align(Alignment::Center)
 			.spacing(10.0)
+			
+			.child(
+				rect()
+					.direction(Direction::Horizontal)
+					.width(Size::flex(1.0))
+					
+					.child(
+						IconButton::new(lucide::house())
+							.height(Size::px(32.0))
+							.innerHeight(Size::px(28.0))
+							.innerWidth(Size::px(28.0))
+							.width(Size::px(32.0))
+							.onPress(move |_| currentContent.set(ActiveContent::Home))
+					)
+					
+					.child(
+						label()
+							.font_size(24.0)
+							.font_weight(FontWeight::BOLD)
+							.position(Position::new_absolute())
+							.text_align(TextAlign::Center)
+							.text("Chronicles of Darkness")
+							.width(Size::flex(1.0))
+					)
+			)
 			
 			.child(CofdTraitsElement::new())
 			

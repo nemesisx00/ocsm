@@ -6,7 +6,7 @@ pub enum GameSystem
 	#[default]
 	None,
 	Cofd,
-	Vtr2e,
+	//Vtr2e,
 }
 
 impl From<String> for GameSystem
@@ -16,7 +16,7 @@ impl From<String> for GameSystem
 		return match value.as_str()
 		{
 			"Cofd" => Self::Cofd,
-			"Vtr2e" => Self::Vtr2e,
+			//"Vtr2e" => Self::Vtr2e,
 			_ => Self::None,
 		};
 	}
