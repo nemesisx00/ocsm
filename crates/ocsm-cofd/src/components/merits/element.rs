@@ -34,7 +34,7 @@ impl Component for CofdMeritsElement
 					.spacing(5.0)
 					.width(Size::flex(1.0))
 					
-					.child("Merits & Flaws")
+					.child("Merits")
 					
 					.child(
 						IconButton::new(lucide::plus())
