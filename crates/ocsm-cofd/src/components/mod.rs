@@ -7,7 +7,4 @@ mod skills;
 mod sheet;
 mod traits;
 
-pub use attributes::*;
-pub use inventory::*;
-pub use skills::*;
 pub use sheet::CofdSheetElement;
