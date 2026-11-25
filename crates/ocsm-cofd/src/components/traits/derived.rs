@@ -105,7 +105,7 @@ impl Component for CofdDerivedTraits
 					
 					.child(
 						label()
-							.text("Size")
+							.text(t!("cofd_traitsSize"))
 							.width(labelWidth.clone())
 					)
 					
@@ -126,7 +126,7 @@ impl Component for CofdDerivedTraits
 					
 					.child(
 						label()
-							.text("Armor")
+							.text(t!("cofd_traitsArmor"))
 							.width(labelWidth.clone())
 					)
 					
@@ -136,9 +136,9 @@ impl Component for CofdDerivedTraits
 					)
 			)
 			
-			.child(self.generateDisplayRow("Defense", labelWidth.clone(), defense))
-			.child(self.generateDisplayRow("Initiative Mod", labelWidth.clone(), initiative))
-			.child(self.generateDisplayRow("Speed", labelWidth.clone(), speed));
+			.child(self.generateDisplayRow(t!("cofd_traitsDefense"), labelWidth.clone(), defense))
+			.child(self.generateDisplayRow(t!("cofd_traitsInitiative"), labelWidth.clone(), initiative))
+			.child(self.generateDisplayRow(t!("cofd_traitsSpeed"), labelWidth.clone(), speed));
 	}
 }
 
