@@ -133,14 +133,14 @@ cofd_tabAspirations = Aspirations
 cofd_tabMerits = Merits & Specialties
 cofd_tabInventory = Inventory
 
-# ----- Changeling: The Lost -----
+# ----- Changeling: The Lost 2nd Edition -----
 ctl2e_systemLabel = Changeling: The Lost
 
-# ----- Mage: The Awakening -----
+# ----- Mage: The Awakening 2nd Edition -----
 mta2e_systemLabel = Mage: The Awakening
 
-# ----- Vampire: The Requiem -----
+# ----- Vampire: The Requiem 2nd Edition -----
 vtr2e_systemLabel = Vampire: The Requiem
 
-# ----- Werewolf: The Forsaken -----
+# ----- Werewolf: The Forsaken 2nd Edition -----
 wtf2e_systemLabel = Werewolf: The Forsaken
