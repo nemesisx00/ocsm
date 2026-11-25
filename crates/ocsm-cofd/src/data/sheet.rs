@@ -1,5 +1,4 @@
-use anyhow::Result;
-use data::game::{GameSystem, SheetId};
+use data::game::GameSystem;
 use data::stateful::StatefulValue;
 use data::traits::CharacterSheet;
 use freya::radio::RadioChannel;
@@ -12,7 +11,6 @@ use crate::data::skills::{CofdSkills, Specialty};
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct CofdSheet
 {
-	pub id: SheetId,
 	pub age: u64,
 	pub armor: String,
 	pub aspirations: Vec<String>,
@@ -41,11 +39,6 @@ pub struct CofdSheet
 
 impl CharacterSheet for CofdSheet
 {
-	fn serialize(&self) -> Result<String>
-	{
-		return Ok(serde_json::to_string(self)?);
-	}
-	
 	fn update(&mut self, other: &Self)
 	{
 		self.age = other.age;
@@ -81,7 +74,6 @@ impl Default for CofdSheet
 	{
 		return Self
 		{
-			id: GameSystem::Cofd.into(),
 			age: Default::default(),
 			armor: Default::default(),
 			aspirations: Default::default(),
