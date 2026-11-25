@@ -3,6 +3,7 @@ use data::game::GameSystem;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt};
 use freya::elements::rect::rect;
+use freya::i18n::t;
 use freya::icons::lucide;
 use freya::prelude::{Component, IntoElement};
 use freya::radio::use_radio;
@@ -39,7 +40,7 @@ impl Component for CofdConditionsElement
 					.spacing(5.0)
 					.width(Size::flex(1.0))
 					
-					.child("Conditions")
+					.child(t!("cofd_conditionsLabel"))
 					
 					.child(
 						IconButton::new(lucide::plus())

@@ -2,6 +2,7 @@ use data::game::GameSystem;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt};
 use freya::elements::rect::rect;
+use freya::i18n::t;
 use freya::prelude::{Component, IntoElement, use_side_effect, use_state};
 use freya::radio::use_radio;
 use freya::torin::content::Content;
@@ -46,19 +47,19 @@ impl Component for CofdAttributesPhysicalElement
 			.width(Size::flex(1.0))
 			
 			.child(
-				DotsRow::new("Strength", strength)
+				DotsRow::new(t!("cofd_strength"), strength)
 					.max(traitMax)
 					.min(traitMin)
 			)
 			
 			.child(
-				DotsRow::new("Dexterity", dexterity)
+				DotsRow::new(t!("cofd_dexterity"), dexterity)
 					.max(traitMax)
 					.min(traitMin)
 			)
 			
 			.child(
-				DotsRow::new("Stamina", stamina)
+				DotsRow::new(t!("cofd_stamina"), stamina)
 					.max(traitMax)
 					.min(traitMin)
 			);

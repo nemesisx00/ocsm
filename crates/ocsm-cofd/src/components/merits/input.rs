@@ -5,6 +5,7 @@ use freya::components::Input;
 use freya::elements::extensions::{ChildrenExt, ContainerPositionExt,
 	ContainerSizeExt, ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
+use freya::i18n::t;
 use freya::prelude::{Component, DiffKey, IntoElement, use_side_effect,
 	use_state};
 use freya::radio::use_radio;
@@ -78,7 +79,7 @@ impl Component for CofdMeritInput
 					
 					.child(
 						Input::new(name)
-							.placeholder("Name")
+							.placeholder(t!("cofd_meritsName"))
 							.width(Size::flex(1.0))
 					)
 					
@@ -92,7 +93,7 @@ impl Component for CofdMeritInput
 			.child(
 				Input::new(description)
 					.multiline(true)
-					.placeholder("Description")
+					.placeholder(t!("cofd_meritsDescription"))
 					.width(Size::flex(1.0))
 			);
 	}

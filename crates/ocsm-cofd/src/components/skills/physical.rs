@@ -1,4 +1,5 @@
 use data::game::GameSystem;
+use freya::i18n::t;
 use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
 	ContainerWithContentExt, Content, Direction, IntoElement, Size, rect,
 	use_side_effect, use_state};
@@ -51,42 +52,42 @@ impl Component for CofdSkillsPhysicalElement
 			.width(Size::flex(1.0))
 			
 			.child(
-				DotsRow::new("Athletics", athletics)
+				DotsRow::new(t!("cofd_athletics"), athletics)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Brawl", brawl)
+				DotsRow::new(t!("cofd_brawl"), brawl)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Drive", drive)
+				DotsRow::new(t!("cofd_drive"), drive)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Firearms", firearms)
+				DotsRow::new(t!("cofd_firearms"), firearms)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Larceny", larceny)
+				DotsRow::new(t!("cofd_larceny"), larceny)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Stealth", stealth)
+				DotsRow::new(t!("cofd_stealth"), stealth)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Survival", survival)
+				DotsRow::new(t!("cofd_survival"), survival)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Weaponry", weaponry)
+				DotsRow::new(t!("cofd_weaponry"), weaponry)
 					.max(traitMax)
 			);
 	}

@@ -3,6 +3,7 @@ use freya::components::Input;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
+use freya::i18n::t;
 use freya::prelude::{Component, DiffKey, IntoElement, use_side_effect,
 	use_state};
 use freya::radio::use_radio;
@@ -65,31 +66,31 @@ impl Component for CofdEquipmentInput
 			
 			.child(
 				Input::new(name)
-					.placeholder("Name")
+					.placeholder(t!("cofd_equipmentName"))
 					.width(Size::flex(1.0))
 			)
 			
 			.child(
 				Input::new(durability)
-					.placeholder("Durability")
+					.placeholder(t!("cofd_equipmentDurability"))
 					.width(Size::flex(0.25))
 			)
 			
 			.child(
 				Input::new(structure)
-					.placeholder("Structure")
+					.placeholder(t!("cofd_equipmentStructure"))
 					.width(Size::flex(0.25))
 			)
 			
 			.child(
 				Input::new(size)
-					.placeholder("Size")
+					.placeholder(t!("cofd_equipmentSize"))
 					.width(Size::flex(0.25))
 			)
 			
 			.child(
 				Input::new(cost)
-					.placeholder("Cost")
+					.placeholder(t!("cofd_equipmentCost"))
 					.width(Size::flex(0.25))
 			);
 	}

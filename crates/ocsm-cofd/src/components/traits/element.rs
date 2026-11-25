@@ -1,6 +1,7 @@
 use freya::elements::extensions::TextStyleExt;
 use freya::elements::label::label;
 use freya::elements::rect::Rect;
+use freya::i18n::t;
 use freya::prelude::{Alignment, ChildrenExt, Component, ContainerSizeExt,
 	ContainerWithContentExt, Content, Direction, IntoElement, Size, TextAlign,
 	rect};
@@ -51,21 +52,21 @@ impl CofdTraitsElement
 				
 				.child(
 					label()
-						.text("Mental")
+						.text(t!("cofd_traitsMental"))
 						.text_align(TextAlign::Center)
 						.width(Size::flex(1.0))
 				)
 				
 				.child(
 					label()
-						.text("Physical")
+						.text(t!("cofd_traitsPhysical"))
 						.text_align(TextAlign::Center)
 						.width(Size::flex(1.0))
 				)
 				
 				.child(
 					label()
-						.text("Social")
+						.text(t!("cofd_traitsSocial"))
 						.text_align(TextAlign::Center)
 						.width(Size::flex(1.0))
 				),
@@ -94,7 +95,7 @@ impl CofdTraitsElement
 				.child(
 					label()
 						.font_size(10.0)
-						.text("-3 unskilled")
+						.text(t!("cofd_traitsUnskilledMental"))
 						.text_align(TextAlign::Center)
 						.width(Size::flex(1.0))
 				)
@@ -102,7 +103,7 @@ impl CofdTraitsElement
 				.child(
 					label()
 						.font_size(10.0)
-						.text("-1 unskilled")
+						.text(t!("cofd_traitsUnskilled"))
 						.text_align(TextAlign::Center)
 						.width(Size::flex(1.0))
 				)
@@ -110,7 +111,7 @@ impl CofdTraitsElement
 				.child(
 					label()
 						.font_size(10.0)
-						.text("-1 unskilled")
+						.text(t!("cofd_traitsUnskilled"))
 						.text_align(TextAlign::Center)
 						.width(Size::flex(1.0))
 				),

@@ -5,6 +5,7 @@ use data::constants::{BackgroundColor, BorderColor, ButtonBackgroundColor,
 use data::enums::{ActiveContent, DataChannel};
 use data::game::GameSystem;
 use freya::elements::extensions::BackgroundExt;
+use freya::i18n::{I18nConfig, Locale, langid, use_init_i18n};
 use freya::prelude::{App, ButtonLayoutThemePreference, ChildrenExt, ColorsSheet,
 	ContainerExt, ContainerSizeExt, ContainerWithContentExt, Content, Direction,
 	Gaps, IntoElement, Preference, Size, Theme, dark_theme, rect, use_init_theme};
@@ -20,6 +21,14 @@ impl App for OcsmApp
 {
 	fn render(&self) -> impl IntoElement
 	{
+		use_init_i18n(|| {
+			I18nConfig::new(langid!("en-US"))
+				.with_locale(Locale::new_static(
+					langid!("en-US"),
+					include_str!("../../i18n/en-US.ftl")
+				))
+		});
+		
 		use_init_theme(appTheme);
 		
 		use_init_radio_station::<ActiveContent, DataChannel>(Default::default);

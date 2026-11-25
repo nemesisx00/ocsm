@@ -5,6 +5,7 @@ use freya::components::Button;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, DecorationExt};
 use freya::elements::rect::rect;
+use freya::i18n::t;
 use freya::prelude::{Border, BorderAlignment, Component, IntoElement,
 	WritableUtils};
 use freya::radio::use_radio;
@@ -41,7 +42,7 @@ impl Component for HomeElement
 							.cursor(CursorIcon::Pointer)
 							.on_press(move |_| currentContent.set(ActiveContent::Game(GameSystem::None)))
 							
-							.child("New Sheet")
+							.child(t!("home_newSheet"))
 					)
 					
 					.child(
@@ -49,7 +50,7 @@ impl Component for HomeElement
 							.cursor(CursorIcon::Pointer)
 							.enabled(false)
 							
-							.child("Load Sheet")
+							.child(t!("home_loadSheet"))
 					)
 			)
 			
@@ -64,9 +65,7 @@ impl Component for HomeElement
 					.width(Size::percent(80.0))
 			)
 			
-			.child(
-				"Recent Sheets"
-			);
+			.child(t!("home_recentSheets"));
 	}
 }
 

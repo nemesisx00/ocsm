@@ -4,6 +4,7 @@ use data::stateful::{StatefulMode, StatefulValue};
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt};
 use freya::elements::rect::rect;
+use freya::i18n::t;
 use freya::prelude::{Component, IntoElement, WritableUtils, use_side_effect,
 	use_state};
 use freya::radio::use_radio;
@@ -52,7 +53,7 @@ impl Component for CofdTrackersElement
 					.spacing(5.0)
 					.width(Size::percent(33.0))
 					
-					.child("Health")
+					.child(t!("cofd_health"))
 					
 					.child(
 						StatefulTrack::new(health)
@@ -69,7 +70,7 @@ impl Component for CofdTrackersElement
 					.spacing(10.0)
 					.width(Size::percent(34.0))
 					
-					.child("Willpower")
+					.child(t!("cofd_willpower"))
 					
 					.child(
 						StatefulTrack::new(willpower)

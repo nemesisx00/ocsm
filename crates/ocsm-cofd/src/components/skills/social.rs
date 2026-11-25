@@ -1,4 +1,5 @@
 use data::game::GameSystem;
+use freya::i18n::t;
 use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
 	ContainerWithContentExt, Content, Direction, IntoElement, Size, rect,
 	use_side_effect, use_state};
@@ -51,42 +52,42 @@ impl Component for CofdSkillsSocialElement
 			.width(Size::flex(1.0))
 			
 			.child(
-				DotsRow::new("Animal Ken", animalKen)
+				DotsRow::new(t!("cofd_animalKen"), animalKen)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Empathy", empathy)
+				DotsRow::new(t!("cofd_empathy"), empathy)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Expression", expression)
+				DotsRow::new(t!("cofd_expression"), expression)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Intimidation", intimidation)
+				DotsRow::new(t!("cofd_intimidation"), intimidation)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Persuasion", persuasion)
+				DotsRow::new(t!("cofd_persuasion"), persuasion)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Socialize", socialize)
+				DotsRow::new(t!("cofd_socialize"), socialize)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Streetwise", streetwise)
+				DotsRow::new(t!("cofd_streetwise"), streetwise)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Subterfuge", subterfuge)
+				DotsRow::new(t!("cofd_subterfuge"), subterfuge)
 					.max(traitMax)
 			);
 	}

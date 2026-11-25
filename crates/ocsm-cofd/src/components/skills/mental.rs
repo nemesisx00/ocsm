@@ -1,4 +1,5 @@
 use data::game::GameSystem;
+use freya::i18n::t;
 use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
 	ContainerWithContentExt, Content, Direction, IntoElement, Size, rect,
 	use_side_effect, use_state};
@@ -51,42 +52,42 @@ impl Component for CofdSkillsMentalElement
 			.width(Size::flex(1.0))
 			
 			.child(
-				DotsRow::new("Academics", academics)
+				DotsRow::new(t!("cofd_academics"), academics)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Computer", computer)
+				DotsRow::new(t!("cofd_computer"), computer)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Crafts", crafts)
+				DotsRow::new(t!("cofd_crafts"), crafts)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Investigation", investigation)
+				DotsRow::new(t!("cofd_investigation"), investigation)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Medicine", medicine)
+				DotsRow::new(t!("cofd_medicine"), medicine)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Occult", occult)
+				DotsRow::new(t!("cofd_occult"), occult)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Politics", politics)
+				DotsRow::new(t!("cofd_politics"), politics)
 					.max(traitMax)
 			)
 			
 			.child(
-				DotsRow::new("Science", science)
+				DotsRow::new(t!("cofd_science"), science)
 					.max(traitMax)
 			);
 	}

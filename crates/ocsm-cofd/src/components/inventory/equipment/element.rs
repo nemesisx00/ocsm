@@ -3,6 +3,7 @@ use data::game::GameSystem;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
+use freya::i18n::t;
 use freya::icons::lucide;
 use freya::prelude::{Component, IntoElement};
 use freya::radio::use_radio;
@@ -35,7 +36,7 @@ impl Component for CofdEquipmentElement
 					.spacing(5.0)
 					.width(Size::flex(1.0))
 					
-					.child("Equipment")
+					.child(t!("cofd_equipmentLabel"))
 					
 					.child(
 						IconButton::new(lucide::plus())

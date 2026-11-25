@@ -4,6 +4,7 @@ use freya::components::Input;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt, ContainerWithContentExt};
 use freya::elements::label::label;
 use freya::elements::rect::{Rect, rect};
+use freya::i18n::t;
 use freya::prelude::{Component, IntoElement, use_side_effect, use_state};
 use freya::radio::{Writable, use_radio};
 use freya::torin::alignment::Alignment;
@@ -52,14 +53,14 @@ impl Component for CofdDetailsElement
 			.spacing(5.0)
 			.width(Size::flex(1.0))
 			
-			.child(self.generateStringRow("Name", labelWidth.clone(), characterName))
-			.child(self.generateStringRow("Player", labelWidth.clone(), playerName))
-			.child(self.generateStringRow("Concept", labelWidth.clone(), concept))
-			.child(self.generateStringRow("Virtue", labelWidth.clone(), virtue))
-			.child(self.generateStringRow("Vice", labelWidth.clone(), vice))
-			.child(self.generateStringRow("Chronicle", labelWidth.clone(), chronicle))
-			.child(self.generateStringRow("Faction", labelWidth.clone(), faction))
-			.child(self.generateStringRow("Group Name", labelWidth.clone(), groupName))
+			.child(self.generateStringRow(t!("cofd_detailsCharacterName"), labelWidth.clone(), characterName))
+			.child(self.generateStringRow(t!("cofd_detailsPlayerName"), labelWidth.clone(), playerName))
+			.child(self.generateStringRow(t!("cofd_detailsConcept"), labelWidth.clone(), concept))
+			.child(self.generateStringRow(t!("cofd_detailsVirtue"), labelWidth.clone(), virtue))
+			.child(self.generateStringRow(t!("cofd_detailsVice"), labelWidth.clone(), vice))
+			.child(self.generateStringRow(t!("cofd_detailsChronicle"), labelWidth.clone(), chronicle))
+			.child(self.generateStringRow(t!("cofd_detailsFaction"), labelWidth.clone(), faction))
+			.child(self.generateStringRow(t!("cofd_detailsGroupName"), labelWidth.clone(), groupName))
 			
 			.child(
 				rect()
@@ -70,7 +71,7 @@ impl Component for CofdDetailsElement
 					
 					.child(
 						label()
-							.text("Age")
+							.text(t!("cofd_detailsAge"))
 							.width(labelWidth.clone())
 					)
 					

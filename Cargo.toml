@@ -50,7 +50,7 @@ anyhow = "1"
 bytes = "1"
 chrono = { version = "0", features = [ "serde" ] }
 directories = "5"
-freya = { version = "0.5", features = [ "icons-lucide", "radio" ] }
+freya = { version = "0.5", features = [ "i18n", "icons-lucide", "radio" ] }
 itertools = "0"
 rfd = "0"
 serde = { version = "1", features = [ "derive" ] }

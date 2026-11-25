@@ -2,6 +2,7 @@ use data::game::GameSystem;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt};
 use freya::elements::rect::rect;
+use freya::i18n::t;
 use freya::prelude::{Component, IntoElement, use_side_effect, use_state};
 use freya::radio::use_radio;
 use freya::torin::content::Content;
@@ -46,19 +47,19 @@ impl Component for CofdAttributesSocialElement
 			.width(Size::flex(1.0))
 			
 			.child(
-				DotsRow::new("Presence", presence)
+				DotsRow::new(t!("cofd_presence"), presence)
 					.max(traitMax)
 					.min(traitMin)
 			)
 			
 			.child(
-				DotsRow::new("Manipulation", manipulation)
+				DotsRow::new(t!("cofd_manipulation"), manipulation)
 					.max(traitMax)
 					.min(traitMin)
 			)
 			
 			.child(
-				DotsRow::new("Composure", composure)
+				DotsRow::new(t!("cofd_composure"), composure)
 					.max(traitMax)
 					.min(traitMin)
 			);

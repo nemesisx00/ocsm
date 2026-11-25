@@ -4,6 +4,7 @@ use freya::components::{Input, MenuItem, ScrollView, Select,
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
+use freya::i18n::t;
 use freya::prelude::{Component, DiffKey, IntoElement, WritableUtils, use_hook,
 	use_side_effect, use_state};
 use freya::radio::use_radio;
@@ -97,7 +98,7 @@ impl Component for CofdSpecialtyInput
 			
 			.child(
 				Input::new(name)
-					.placeholder("Specialty")
+					.placeholder(t!("cofd_specialtiesName"))
 					.width(Size::flex(1.0))
 			);
 	}

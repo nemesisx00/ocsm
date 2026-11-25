@@ -3,6 +3,7 @@ use freya::components::Input;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
+use freya::i18n::t;
 use freya::prelude::{Component, DiffKey, IntoElement, use_side_effect,
 	use_state};
 use freya::radio::use_radio;
@@ -69,43 +70,43 @@ impl Component for CofdWeaponInput
 			
 			.child(
 				Input::new(name)
-					.placeholder("Name")
+					.placeholder(t!("cofd_weaponsName"))
 					.width(Size::flex(1.0))
 			)
 			
 			.child(
 				Input::new(damage)
-					.placeholder("Damage")
+					.placeholder(t!("cofd_weaponsDamage"))
 					.width(Size::flex(0.19))
 			)
 			
 			.child(
 				Input::new(range)
-					.placeholder("Range")
+					.placeholder(t!("cofd_weaponsRange"))
 					.width(Size::flex(0.18))
 			)
 			
 			.child(
 				Input::new(clip)
-					.placeholder("Clip")
+					.placeholder(t!("cofd_weaponsClip"))
 					.width(Size::flex(0.12))
 			)
 			
 			.child(
 				Input::new(initiative)
-					.placeholder("Initiative")
+					.placeholder(t!("cofd_weaponsInitiative"))
 					.width(Size::flex(0.18))
 			)
 			
 			.child(
 				Input::new(strength)
-					.placeholder("Strength")
+					.placeholder(t!("cofd_weaponsStrength"))
 					.width(Size::flex(0.18))
 			)
 			
 			.child(
 				Input::new(size)
-					.placeholder("Size")
+					.placeholder(t!("cofd_weaponsSize"))
 					.width(Size::flex(0.12))
 			);
 	}

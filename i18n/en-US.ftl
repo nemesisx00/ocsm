@@ -1,0 +1,146 @@
+appTitle = Open Character Sheet Manager
+
+# HomeElement
+home_newSheet = New Sheet
+home_loadSheet = Load Sheet
+home_recentSheets = Recent Sheets
+
+# NewSheetElement
+new_gameSystem = Game System
+
+# ----- Chronicles of Darkness -----
+cofd_systemLabel = Chronicles of Darkness
+
+# CofdAttributesMentalElement
+cofd_intelligence = Intelligence
+cofd_wits = Wits
+cofd_resolve = Resolve
+
+# CofdAttributesPhysicalElement
+cofd_dexterity = Dexterity
+cofd_stamina = Stamina
+cofd_strength = Strength
+
+# CofdAttributesSocialElement
+cofd_composure = Composure
+cofd_manipulation = Manipulation
+cofd_presence = Presence
+
+# CofdAspirationsElement
+cofd_aspirationsLabel = Aspirations
+
+# CofdConditionsElement
+cofd_conditionsLabel = Conditions
+
+# CofdEquipmentElement
+cofd_equipmentLabel = Equipment
+
+# CofdEquipmentInput
+cofd_equipmentCost = Cost
+cofd_equipmentDurability = Durability
+cofd_equipmentName = Name
+cofd_equipmentSize = Size
+cofd_equipmentStructure = Structure
+
+# CofdWeaponsElement
+cofd_weaponsLabel = Weapons
+
+# CofdWeaponInput
+cofd_weaponsClip = Clip
+cofd_weaponsDamage = Damage
+cofd_weaponsInitiative = Initiative
+cofd_weaponsName = Name
+cofd_weaponsRange = Range
+cofd_weaponsSize = Size
+cofd_weaponsStrength = Strength
+
+# CofdMeritsElement
+cofd_meritsLabel = Merits
+
+# CofdMeritInput
+cofd_meritsName = Name
+cofd_meritsDescription = Description
+
+# CofdSpecialtiesElement
+cofd_specialtiesLabel = Specialties
+
+# CofdSpecialtyInput
+cofd_specialtiesName = Specialty
+
+# CofdSkillsMentalElement
+cofd_academics = Academics
+cofd_computer = Computer
+cofd_crafts = Crafts
+cofd_investigation = Investigation
+cofd_medicine = Medicine
+cofd_occult = Occult
+cofd_politics = Politics
+cofd_science = Science
+
+# CofdSkillsPhysicalElement
+cofd_athletics = Athletics
+cofd_brawl = Brawl
+cofd_drive = Drive
+cofd_firearms = Firearms
+cofd_larceny = Larceny
+cofd_stealth = Stealth
+cofd_survival = Survival
+cofd_weaponry = Weaponry
+
+# CofdSkillsSocialElement
+cofd_animalKen = Animal Ken
+cofd_empathy = Empathy
+cofd_expression = Expression
+cofd_intimidation = Intimidation
+cofd_persuasion = Persuasion
+cofd_socialize = Socialize
+cofd_streetwise = Streetwise
+cofd_subterfuge = Subterfuge
+
+# CofdDerivedTraits
+cofd_traitsExperience = Experience
+cofd_traitsSize = Size
+cofd_traitsArmor = Armor
+cofd_traitsDefense = Defense
+cofd_traitsInitiative = Initiative Mod
+cofd_traitsSpeed = Speed
+
+# CofdTraitsElement
+cofd_traitsMental = Mental
+cofd_traitsPhysical = Physical
+cofd_traitsSocial = Social
+cofd_traitsUnskilled = -1 unskilled
+cofd_traitsUnskilledMental = -3 unskilled
+
+# CofdTrackersElement
+cofd_health = Health
+cofd_willpower = Willpower
+
+# CofdDetailsElement
+cofd_detailsAge = Age
+cofd_detailsCharacterName = Name
+cofd_detailsChronicle = Chronicle
+cofd_detailsConcept = Concept
+cofd_detailsFaction = Faction
+cofd_detailsGroupName = Group Name
+cofd_detailsPlayerName = Player
+cofd_detailsVice = Vice
+cofd_detailsVirtue = Virtue
+
+# CofdSheetElement
+cofd_tabDetails = Details
+cofd_tabAspirations = Aspirations
+cofd_tabMerits = Merits & Specialties
+cofd_tabInventory = Inventory
+
+# ----- Changeling: The Lost -----
+ctl2e_systemLabel = Changeling: The Lost
+
+# ----- Mage: The Awakening -----
+mta2e_systemLabel = Mage: The Awakening
+
+# ----- Vampire: The Requiem -----
+vtr2e_systemLabel = Vampire: The Requiem
+
+# ----- Werewolf: The Forsaken -----
+wtf2e_systemLabel = Werewolf: The Forsaken

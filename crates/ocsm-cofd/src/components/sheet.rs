@@ -5,6 +5,7 @@ use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
 use freya::elements::extensions::{ContainerPositionExt, ContainerSizeExt,
 	DecorationExt, TextStyleExt};
 use freya::elements::label::label;
+use freya::i18n::t;
 use freya::icons::lucide;
 use freya::prelude::{Border, BorderAlignment, ChildrenExt, Component,
 	ContainerWithContentExt, Content, Direction, FontWeight, IntoElement,
@@ -72,7 +73,7 @@ impl Component for CofdSheetElement
 							.font_weight(FontWeight::BOLD)
 							.position(Position::new_absolute())
 							.text_align(TextAlign::Center)
-							.text("Chronicles of Darkness")
+							.text(t!("cofd_systemLabel"))
 							.width(Size::flex(1.0))
 					)
 			)
@@ -103,7 +104,7 @@ impl Component for CofdSheetElement
 							.cursor(CursorIcon::Pointer)
 							.on_press(move |_| currentTab.set(TabNames::Details))
 							.width(tabButtonWidth.clone())
-							.child("Details")
+							.child(t!("cofd_tabDetails"))
 					)
 					
 					.child(
@@ -111,7 +112,7 @@ impl Component for CofdSheetElement
 							.cursor(CursorIcon::Pointer)
 							.on_press(move |_| currentTab.set(TabNames::Aspirations))
 							.width(tabButtonWidth.clone())
-							.child("Aspirations")
+							.child(t!("cofd_tabAspirations"))
 					)
 					
 					.child(
@@ -119,7 +120,7 @@ impl Component for CofdSheetElement
 							.cursor(CursorIcon::Pointer)
 							.on_press(move |_| currentTab.set(TabNames::Merits))
 							.width(tabButtonWidth.clone())
-							.child("Merits & Specialties")
+							.child(t!("cofd_tabMerits"))
 					)
 					
 					.child(
@@ -127,7 +128,7 @@ impl Component for CofdSheetElement
 							.cursor(CursorIcon::Pointer)
 							.on_press(move |_| currentTab.set(TabNames::Inventory))
 							.width(tabButtonWidth.clone())
-							.child("Inventory")
+							.child(t!("cofd_tabInventory"))
 					)
 			)
 			

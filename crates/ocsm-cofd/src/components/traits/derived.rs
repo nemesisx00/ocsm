@@ -7,6 +7,7 @@ use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt};
 use freya::elements::label::label;
 use freya::elements::rect::{Rect, rect};
+use freya::i18n::t;
 use freya::prelude::{Component, IntoElement, WritableUtils, use_side_effect,
 	use_state};
 use freya::radio::{Writable, use_radio};
@@ -77,7 +78,7 @@ impl Component for CofdDerivedTraits
 					
 					.child(
 						label()
-							.text("Experience")
+							.text(t!("cofd_traitsExperience"))
 							.width(labelWidth.clone())
 					)
 					

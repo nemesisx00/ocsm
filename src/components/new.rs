@@ -6,6 +6,7 @@ use freya::elements::extensions::{ChildrenExt, ContainerPositionExt,
 	ContainerSizeExt, ContainerWithContentExt, TextStyleExt};
 use freya::elements::label::label;
 use freya::elements::rect::{Rect, rect};
+use freya::i18n::t;
 use freya::icons::lucide;
 use freya::prelude::{Component, Element, FontWeight, IntoElement,
 	IntoWritableSetter, TextAlign, WritableSetter, WritableUtils, use_side_effect,
@@ -62,7 +63,7 @@ impl Component for NewSheetElement
 							.font_size(24.0)
 							.font_weight(FontWeight::BOLD)
 							.text_align(TextAlign::Center)
-							.text("Game System")
+							.text(t!("new_gameSystem"))
 							.width(Size::flex(1.0))
 					)
 			)
@@ -102,13 +103,13 @@ impl NewSheetElement
 	)
 	{
 		let splats = vec![
-			("Chronicles of Darkness", Some(GameSystem::Cofd)),
-			("Changeling: The Lost", None),
-			("Mage: The Awakening", None),
-			("Vampire: The Requiem", None),
-			("Werewolf: The Forsaken", None),
+			(t!("cofd_systemLabel"), Some(GameSystem::Cofd)),
+			(t!("ctl2e_systemLabel"), None),
+			(t!("mta2e_systemLabel"), None),
+			(t!("vtr2e_systemLabel"), None),
+			(t!("wtf2e_systemLabel"), None),
 		];
-
+		
 		for (label, game) in splats
 		{
 			list.push(self.generateButton(
