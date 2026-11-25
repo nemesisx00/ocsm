@@ -5,7 +5,8 @@ mod components;
 //mod io;
 //mod menu;
 
-use data::constants::{AppTitle, BackgroundColor, DefaultWindowSize, MinimumWindowSize};
+use data::constants::{AppTitle, BackgroundColor, DefaultWindowSize,
+	MinimumWindowSize};
 use freya::prelude::{LaunchConfig, WindowConfig, launch};
 use crate::components::OcsmApp;
 
