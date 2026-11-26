@@ -7,7 +7,7 @@ publish = false
 version = "0.1.0"
 
 [package.metadata.appimage]
-assets = [ "assets" ]
+#assets = [ "assets" ]
 desktop_entry = "ocsm.desktop"
 #icon = "assets/icon.png"
 
