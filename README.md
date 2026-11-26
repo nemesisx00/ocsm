@@ -68,9 +68,9 @@ This application is not intended to be a replacement for official game system so
 - Pathfinder
 	- [ ] Second Edition
 - World of Darkness
-	- [ ] Vampire: The Masquerade V20
-	- [ ] Vampire: The Masquerade V5
-	- [ ] Vampire: The Masquerade V6
+	- [ ] Vampire: The Masquerade 20th Anniversary Edition
+	- [ ] Vampire: The Masquerade 5th Edition
+	- [ ] Vampire: The Masquerade 6th Edition
 
 ...and more to come in the future!
 
