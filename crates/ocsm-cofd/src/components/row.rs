@@ -7,7 +7,6 @@ use freya::elements::rect::rect;
 use freya::prelude::{Component, IntoElement, use_side_effect, use_state};
 use freya::radio::Writable;
 use freya::torin::content::Content;
-use freya::torin::direction::Direction;
 use freya::torin::size::Size;
 
 #[derive(Clone, PartialEq)]
@@ -33,7 +32,7 @@ impl Component for DotsRow
 		return rect()
 			.center()
 			.content(Content::Flex)
-			.direction(Direction::Horizontal)
+			.horizontal()
 			.spacing(10.0)
 			.width(Size::flex(1.0))
 			

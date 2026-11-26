@@ -9,7 +9,6 @@ use freya::prelude::{Component, IntoElement, use_side_effect, use_state};
 use freya::radio::{Writable, use_radio};
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
-use freya::torin::direction::Direction;
 use freya::torin::size::Size;
 
 use crate::data::sheet::CofdSheet;
@@ -49,8 +48,8 @@ impl Component for CofdDetailsElement
 		
 		return rect()
 			.content(Content::Flex)
-			.direction(Direction::Vertical)
 			.spacing(5.0)
+			.vertical()
 			.width(Size::flex(1.0))
 			
 			.child(self.generateStringRow(t!("cofd_detailsCharacterName"), labelWidth.clone(), characterName))
@@ -66,7 +65,7 @@ impl Component for CofdDetailsElement
 				rect()
 					.content(Content::Flex)
 					.cross_align(Alignment::Center)
-					.direction(Direction::Horizontal)
+					.horizontal()
 					.width(Size::flex(1.0))
 					
 					.child(
@@ -91,13 +90,13 @@ impl CofdDetailsElement
 	{
 		return Self {};
 	}
-
+	
 	fn generateStringRow(&self, labelText: impl Into<String>, labelWidth: impl Into<Size>, state: impl Into<Writable<String>>) -> Rect
 	{
 		return rect()
 			.content(Content::Flex)
 			.cross_align(Alignment::Center)
-			.direction(Direction::Horizontal)
+			.horizontal()
 			.width(Size::flex(1.0))
 			
 			.child(

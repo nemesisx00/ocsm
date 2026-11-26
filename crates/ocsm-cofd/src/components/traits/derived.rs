@@ -13,7 +13,6 @@ use freya::prelude::{Component, IntoElement, WritableUtils, use_side_effect,
 use freya::radio::{Writable, use_radio};
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
-use freya::torin::direction::Direction;
 use freya::torin::size::Size;
 
 use crate::data::sheet::CofdSheet;
@@ -65,15 +64,15 @@ impl Component for CofdDerivedTraits
 		
 		return rect()
 			.content(Content::Flex)
-			.direction(Direction::Vertical)
 			.spacing(5.0)
+			.vertical()
 			.width(Size::flex(1.0))
 			
 			.child(
 				rect()
 					.content(Content::Flex)
 					.cross_align(Alignment::Center)
-					.direction(Direction::Horizontal)
+					.horizontal()
 					.width(Size::flex(1.0))
 					
 					.child(
@@ -100,7 +99,7 @@ impl Component for CofdDerivedTraits
 				rect()
 					.content(Content::Flex)
 					.cross_align(Alignment::Center)
-					.direction(Direction::Horizontal)
+					.horizontal()
 					.width(Size::flex(1.0))
 					
 					.child(
@@ -121,7 +120,7 @@ impl Component for CofdDerivedTraits
 				rect()
 					.content(Content::Flex)
 					.cross_align(Alignment::Center)
-					.direction(Direction::Horizontal)
+					.horizontal()
 					.width(Size::flex(1.0))
 					
 					.child(
@@ -154,7 +153,7 @@ impl CofdDerivedTraits
 		return rect()
 			.content(Content::Flex)
 			.cross_align(Alignment::Center)
-			.direction(Direction::Horizontal)
+			.horizontal()
 			.width(Size::flex(1.0))
 			
 			.child(

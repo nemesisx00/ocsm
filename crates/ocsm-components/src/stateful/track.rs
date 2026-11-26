@@ -1,7 +1,7 @@
 use data::stateful::{StatefulMode, StatefulValue};
 use freya::prelude::{Alignment, ChildrenExt, Component, ContainerSizeExt,
-	ContainerWithContentExt, Content, Direction, Element, EventHandler,
-	IntoElement, Size, WritableUtils, rect, use_side_effect, use_state};
+	ContainerWithContentExt, Content, Element, EventHandler, IntoElement, Size,
+	WritableUtils, rect, use_side_effect, use_state};
 use freya::radio::Writable;
 
 use super::StatefulButton;
@@ -82,8 +82,8 @@ impl Component for StatefulTrack
 		return rect()
 			.content(Content::Flex)
 			.cross_align(self.alignment.clone())
-			.direction(Direction::Vertical)
 			.spacing(2.0)
+			.vertical()
 			.width(self.width.clone())
 			
 			.children(rows);
@@ -146,7 +146,7 @@ impl StatefulTrack
 		return rect()
 			.children(dots)
 			.cross_align(Alignment::Center)
-			.direction(Direction::Horizontal)
+			.horizontal()
 			.main_align(Alignment::Center)
 			.spacing(2.0)
 			.width(Size::flex(1.0))

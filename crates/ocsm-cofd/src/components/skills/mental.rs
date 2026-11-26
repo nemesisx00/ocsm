@@ -1,8 +1,8 @@
 use data::game::GameSystem;
 use freya::i18n::t;
 use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
-	ContainerWithContentExt, Content, Direction, IntoElement, Size, rect,
-	use_side_effect, use_state};
+	ContainerWithContentExt, Content, IntoElement, Size, rect, use_side_effect,
+	use_state};
 use freya::radio::use_radio;
 
 use crate::components::row::DotsRow;
@@ -47,8 +47,8 @@ impl Component for CofdSkillsMentalElement
 		
 		return rect()
 			.content(Content::Flex)
-			.direction(Direction::Vertical)
 			.spacing(4.0)
+			.vertical()
 			.width(Size::flex(1.0))
 			
 			.child(

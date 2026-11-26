@@ -7,8 +7,8 @@ use data::game::GameSystem;
 use freya::elements::extensions::BackgroundExt;
 use freya::i18n::{I18nConfig, Locale, langid, use_init_i18n};
 use freya::prelude::{App, ButtonLayoutThemePreference, ChildrenExt, ColorsSheet,
-	ContainerExt, ContainerSizeExt, ContainerWithContentExt, Content, Direction,
-	Gaps, IntoElement, Preference, Size, Theme, dark_theme, rect, use_init_theme};
+	ContainerExt, ContainerSizeExt, ContainerWithContentExt, Content, Gaps,
+	IntoElement, Preference, Size, Theme, dark_theme, rect, use_init_theme};
 use freya::radio::{use_init_radio_station, use_radio};
 
 use crate::components::HomeElement;
@@ -51,10 +51,10 @@ impl App for OcsmApp
 			.background(BackgroundColor)
 			.color(TextColor)
 			.content(Content::Flex)
-			.direction(Direction::Vertical)
 			.expanded()
 			.padding(Gaps::new_all(15.0))
 			.spacing(10.0)
+			.vertical()
 			
 			.child(element);
 	}

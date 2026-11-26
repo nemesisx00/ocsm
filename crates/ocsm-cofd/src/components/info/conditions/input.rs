@@ -7,7 +7,6 @@ use freya::prelude::{Component, IntoElement, use_side_effect, use_state};
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
-use freya::torin::direction::Direction;
 use freya::torin::size::Size;
 
 use crate::data::sheet::CofdSheet;
@@ -40,7 +39,7 @@ impl Component for CofdConditionInput
 		return rect()
 			.content(Content::Flex)
 			.cross_align(Alignment::Center)
-			.direction(Direction::Horizontal)
+			.horizontal()
 			.spacing(5.0)
 			.width(Size::flex(1.0))
 			

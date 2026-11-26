@@ -7,7 +7,6 @@ use freya::i18n::t;
 use freya::icons::lucide;
 use freya::prelude::{Component, IntoElement};
 use freya::radio::use_radio;
-use freya::torin::direction::Direction;
 use freya::torin::size::Size;
 
 use crate::data::sheet::CofdSheet;
@@ -29,14 +28,14 @@ impl Component for CofdConditionsElement
 		}
 		
 		return rect()
-			.direction(Direction::Vertical)
 			.spacing(5.0)
+			.vertical()
 			.width(Size::flex(1.0))
 			
 			.child(
 				rect()
 					.center()
-					.direction(Direction::Horizontal)
+					.horizontal()
 					.spacing(5.0)
 					.width(Size::flex(1.0))
 					

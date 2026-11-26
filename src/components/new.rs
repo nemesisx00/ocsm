@@ -13,7 +13,6 @@ use freya::prelude::{Component, Element, FontWeight, IntoElement,
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
-use freya::torin::direction::Direction;
 use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
 
@@ -37,15 +36,15 @@ impl Component for NewSheetElement
 		
 		return rect()
 			.cross_align(Alignment::Center)
-			.direction(Direction::Vertical)
 			.expanded()
 			.spacing(10.0)
+			.vertical()
 			
 			.child(
 				rect()
 					.content(Content::Flex)
 					.cross_align(Alignment::Center)
-					.direction(Direction::Horizontal)
+					.horizontal()
 					.margin((0.0, 0.0, 10.0, 0.0))
 					
 					.child(
@@ -134,7 +133,7 @@ impl NewSheetElement
 		let mut rows = vec![];
 		let mut row = rect()
 			.content(Content::Flex)
-			.direction(Direction::Horizontal)
+			.horizontal()
 			.spacing(10.0);
 		
 		for (i, button) in buttons.iter().enumerate()
@@ -144,7 +143,7 @@ impl NewSheetElement
 				rows.push(row.clone());
 				row = rect()
 					.content(Content::Flex)
-					.direction(Direction::Horizontal)
+					.horizontal()
 					.spacing(10.0);
 			}
 			

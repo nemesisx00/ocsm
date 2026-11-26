@@ -11,7 +11,6 @@ use freya::prelude::{Component, DiffKey, IntoElement, use_side_effect,
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
-use freya::torin::direction::Direction;
 use freya::torin::size::Size;
 
 use crate::data::merit::Merit;
@@ -64,16 +63,16 @@ impl Component for CofdMeritInput
 		
 		return rect()
 			.content(Content::Flex)
-			.direction(Direction::Vertical)
 			.margin((0.0, 0.0, 10.0, 0.0))
 			.spacing(5.0)
+			.vertical()
 			.width(Size::flex(1.0))
 
 			.child(
 				rect()
 					.content(Content::Flex)
 					.cross_align(Alignment::Center)
-					.direction(Direction::Horizontal)
+					.horizontal()
 					.spacing(5.0)
 					.width(Size::flex(1.0))
 					

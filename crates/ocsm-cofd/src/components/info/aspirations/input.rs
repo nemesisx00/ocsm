@@ -8,7 +8,6 @@ use freya::prelude::{Component, DiffKey, IntoElement, use_side_effect,
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
-use freya::torin::direction::Direction;
 use freya::torin::size::Size;
 
 use crate::data::sheet::CofdSheet;
@@ -42,7 +41,7 @@ impl Component for CofdAspirationInput
 		return rect()
 			.content(Content::Flex)
 			.cross_align(Alignment::Center)
-			.direction(Direction::Horizontal)
+			.horizontal()
 			.spacing(5.0)
 			.width(Size::flex(1.0))
 			

@@ -3,8 +3,7 @@ use freya::elements::label::label;
 use freya::elements::rect::Rect;
 use freya::i18n::t;
 use freya::prelude::{Alignment, ChildrenExt, Component, ContainerSizeExt,
-	ContainerWithContentExt, Content, Direction, IntoElement, Size, TextAlign,
-	rect};
+	ContainerWithContentExt, Content, IntoElement, Size, TextAlign, rect};
 
 use crate::components::attributes::{CofdAttributesMentalElement,
 	CofdAttributesPhysicalElement, CofdAttributesSocialElement};
@@ -24,8 +23,8 @@ impl Component for CofdTraitsElement
 		
 		return rect()
 			.content(Content::Flex)
-			.direction(Direction::Vertical)
 			.spacing(10.0)
+			.vertical()
 			.width(Size::flex(1.0))
 			
 			.child(CofdTrackersElement::new())
@@ -46,7 +45,7 @@ impl CofdTraitsElement
 		return vec![
 			rect()
 				.content(Content::Flex)
-				.direction(Direction::Horizontal)
+				.horizontal()
 				.main_align(Alignment::Center)
 				.width(Size::flex(1.0))
 				
@@ -73,7 +72,7 @@ impl CofdTraitsElement
 			
 			rect()
 				.content(Content::Flex)
-				.direction(Direction::Horizontal)
+				.horizontal()
 				.main_align(Alignment::Center)
 				.width(Size::flex(1.0))
 				
@@ -88,7 +87,7 @@ impl CofdTraitsElement
 		return vec![
 			rect()
 				.content(Content::Flex)
-				.direction(Direction::Horizontal)
+				.horizontal()
 				.main_align(Alignment::Center)
 				.width(Size::flex(1.0))
 				
@@ -118,7 +117,7 @@ impl CofdTraitsElement
 			
 			rect()
 				.content(Content::Flex)
-				.direction(Direction::Horizontal)
+				.horizontal()
 				.main_align(Alignment::Center)
 				.width(Size::flex(1.0))
 				

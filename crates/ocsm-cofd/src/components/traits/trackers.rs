@@ -9,7 +9,6 @@ use freya::prelude::{Component, IntoElement, WritableUtils, use_side_effect,
 	use_state};
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
-use freya::torin::direction::Direction;
 use freya::torin::size::Size;
 
 use crate::data::sheet::CofdSheet;
@@ -42,15 +41,15 @@ impl Component for CofdTrackersElement
 		});
 		
 		return rect()
-			.direction(Direction::Horizontal)
+			.horizontal()
 			.main_align(Alignment::Center)
 			.width(Size::flex(1.0))
 			
 			.child(
 				rect()
 					.cross_align(Alignment::Center)
-					.direction(Direction::Vertical)
 					.spacing(5.0)
+					.vertical()
 					.width(Size::percent(33.0))
 					
 					.child(t!("cofd_health"))
@@ -66,8 +65,8 @@ impl Component for CofdTrackersElement
 			.child(
 				rect()
 					.cross_align(Alignment::Center)
-					.direction(Direction::Vertical)
 					.spacing(10.0)
+					.vertical()
 					.width(Size::percent(34.0))
 					
 					.child(t!("cofd_willpower"))
@@ -83,8 +82,8 @@ impl Component for CofdTrackersElement
 			.child(
 				rect()
 					.cross_align(Alignment::Center)
-					.direction(Direction::Vertical)
 					.spacing(10.0)
+					.vertical()
 					.width(Size::percent(33.0))
 					
 					.child("Integrity")
