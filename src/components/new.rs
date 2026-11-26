@@ -1,4 +1,4 @@
-use components::buttons::IconButton;
+use components::burger::OcsmMenu;
 use data::enums::{ActiveContent, DataChannel};
 use data::game::GameSystem;
 use freya::components::{Button, ButtonLayoutThemePartialExt};
@@ -7,7 +7,6 @@ use freya::elements::extensions::{ChildrenExt, ContainerPositionExt,
 use freya::elements::label::label;
 use freya::elements::rect::{Rect, rect};
 use freya::i18n::t;
-use freya::icons::lucide;
 use freya::prelude::{Component, Element, FontWeight, IntoElement,
 	IntoWritableSetter, TextAlign, WritableSetter, WritableUtils, use_side_effect,
 	use_state};
@@ -50,15 +49,6 @@ impl Component for NewSheetElement
 					.margin((0.0, 0.0, 10.0, 0.0))
 					
 					.child(
-						IconButton::new(lucide::house())
-							.height(Size::px(32.0))
-							.innerHeight(Size::px(28.0))
-							.innerWidth(Size::px(28.0))
-							.width(Size::px(32.0))
-							.onPress(move |_| currentContent.set(ActiveContent::Home))
-					)
-					
-					.child(
 						label()
 							.font_size(24.0)
 							.font_weight(FontWeight::BOLD)
@@ -68,7 +58,13 @@ impl Component for NewSheetElement
 					)
 			)
 			
-			.children(rows);
+			.children(rows)
+			
+			.child(
+				OcsmMenu::new()
+					.home()
+					.loadSheet()
+			);
 	}
 }
 

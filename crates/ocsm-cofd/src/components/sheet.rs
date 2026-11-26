@@ -1,18 +1,14 @@
-use components::buttons::IconButton;
+use components::burger::OcsmMenu;
 use data::constants::BorderColor;
-use data::enums::{ActiveContent, DataChannel};
 use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
-use freya::elements::extensions::{ContainerPositionExt, ContainerSizeExt,
+use freya::elements::extensions::{ContainerConstraintsExt, ContainerSizeExt,
 	DecorationExt, TextStyleExt};
 use freya::elements::label::label;
 use freya::i18n::t;
-use freya::icons::lucide;
 use freya::prelude::{Border, BorderAlignment, ChildrenExt, Component,
-	ContainerWithContentExt, Content, Direction, FontWeight, IntoElement,
-	TextAlign, WritableUtils, rect, use_state};
-use freya::radio::use_radio;
+	ContainerWithContentExt, Content, FontWeight, IntoElement, TextAlign,
+	WritableUtils, rect, use_state};
 use freya::torin::alignment::Alignment;
-use freya::torin::position::Position;
 use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
 
@@ -41,41 +37,24 @@ impl Component for CofdSheetElement
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut currentContent = use_radio::<ActiveContent, DataChannel>(DataChannel::ActiveContent);
-		
 		let mut currentTab = use_state(|| TabNames::default());
 		
 		let tabButtonWidth = Size::px(175.0);
 		
 		return rect()
 			.content(Content::Flex)
-			.direction(Direction::Vertical)
+			.vertical()
 			.main_align(Alignment::Center)
 			.spacing(10.0)
 			
 			.child(
-				rect()
-					.direction(Direction::Horizontal)
+				label()
+					.font_size(24.0)
+					.font_weight(FontWeight::BOLD)
+					.min_height(Size::px(32.0))
+					.text_align(TextAlign::Center)
+					.text(t!("cofd_systemLabel"))
 					.width(Size::flex(1.0))
-					
-					.child(
-						IconButton::new(lucide::house())
-							.height(Size::px(32.0))
-							.innerHeight(Size::px(28.0))
-							.innerWidth(Size::px(28.0))
-							.width(Size::px(32.0))
-							.onPress(move |_| currentContent.set(ActiveContent::Home))
-					)
-					
-					.child(
-						label()
-							.font_size(24.0)
-							.font_weight(FontWeight::BOLD)
-							.position(Position::new_absolute())
-							.text_align(TextAlign::Center)
-							.text(t!("cofd_systemLabel"))
-							.width(Size::flex(1.0))
-					)
 			)
 			
 			.child(CofdTraitsElement::new())
@@ -94,7 +73,7 @@ impl Component for CofdSheetElement
 			.child(
 				rect()
 					.content(Content::Flex)
-					.direction(Direction::Horizontal)
+					.horizontal()
 					.main_align(Alignment::Center)
 					.spacing(5.0)
 					.width(Size::flex(1.0))
@@ -137,7 +116,7 @@ impl Component for CofdSheetElement
 					.child(
 						rect()
 							.content(Content::Flex)
-							.direction(Direction::Horizontal)
+							.horizontal()
 							.spacing(25.0)
 							.width(Size::flex(1.0))
 							
@@ -151,7 +130,7 @@ impl Component for CofdSheetElement
 					.child(
 						rect()
 							.content(Content::Flex)
-							.direction(Direction::Vertical)
+							.vertical()
 							.spacing(15.0)
 							.width(Size::flex(1.0))
 							
@@ -165,7 +144,7 @@ impl Component for CofdSheetElement
 					.child(
 						rect()
 							.content(Content::Flex)
-							.direction(Direction::Vertical)
+							.vertical()
 							.spacing(15.0)
 							.width(Size::flex(1.0))
 							
@@ -179,14 +158,19 @@ impl Component for CofdSheetElement
 					.child(
 						rect()
 							.content(Content::Flex)
-							.direction(Direction::Vertical)
+							.vertical()
 							.spacing(15.0)
 							.width(Size::flex(1.0))
 							
 							.child(CofdWeaponsElement::new())
 							.child(CofdEquipmentElement::new())
 					)
-			));
+			))
+			
+			.child(
+				OcsmMenu::new()
+					.toggleAll()
+			);
 	}
 }
 

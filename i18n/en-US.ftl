@@ -2,11 +2,17 @@ appTitle = Open Character Sheet Manager
 
 # HomeElement
 home_newSheet = New Sheet
-home_loadSheet = Load Sheet
+home_loadSheet = Open Sheet
 home_recentSheets = Recent Sheets
 
 # NewSheetElement
 new_gameSystem = Game System
+
+# OcsmMenu
+menu_home = Home
+menu_loadSheet = Open
+menu_newSheet = New
+menu_saveSheet = Save
 
 # ----- Chronicles of Darkness -----
 cofd_systemLabel = Chronicles of Darkness

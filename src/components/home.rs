@@ -1,3 +1,4 @@
+use components::burger::OcsmMenu;
 use data::constants::BorderColor;
 use data::enums::{ActiveContent, DataChannel};
 use data::game::GameSystem;
@@ -9,8 +10,8 @@ use freya::i18n::t;
 use freya::prelude::{Border, BorderAlignment, Component, IntoElement,
 	WritableUtils};
 use freya::radio::use_radio;
+use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
-use freya::torin::direction::Direction;
 use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
 
@@ -24,16 +25,16 @@ impl Component for HomeElement
 		let mut currentContent = use_radio::<ActiveContent, DataChannel>(DataChannel::ActiveContent);
 		
 		return rect()
-			.center()
-			.direction(Direction::Vertical)
+			.cross_align(Alignment::Center)
 			.expanded()
 			.spacing(25.0)
+			.vertical()
 			
 			.child(
 				rect()
 					.center()
 					.content(Content::Flex)
-					.direction(Direction::Horizontal)
+					.horizontal()
 					.spacing(25.0)
 					.width(Size::Fill)
 					
@@ -65,7 +66,13 @@ impl Component for HomeElement
 					.width(Size::percent(80.0))
 			)
 			
-			.child(t!("home_recentSheets"));
+			.child(t!("home_recentSheets"))
+			
+			.child(
+				OcsmMenu::new()
+					.newSheet()
+					.loadSheet()
+			);
 	}
 }
 
