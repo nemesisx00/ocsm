@@ -25,4 +25,4 @@ jobs:
         sudo apt install libegl-dev libfontconfig-dev libfreetype-dev libgl-dev libgles-dev libwayland-dev
     
     - name: Run tests
-      run: cargo test --release --verbose
+      run: cargo test --release --verbose --workspace
