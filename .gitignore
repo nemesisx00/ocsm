@@ -5,5 +5,5 @@ bin
 Export/
 obj
 *.old*
-old/
+old*/
 target/
