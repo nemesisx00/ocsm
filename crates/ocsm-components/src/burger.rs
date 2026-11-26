@@ -1,14 +1,18 @@
 use data::enums::{ActiveContent, DataChannel};
 use data::game::GameSystem;
-use freya::components::{Menu, MenuButton};
-use freya::elements::extensions::{ChildrenExt, ContainerPositionExt};
-use freya::elements::rect::rect;
+use freya::components::{ImageSource, Menu, MenuButton, SvgViewer};
+use freya::elements::extensions::{ChildrenExt, ContainerPositionExt,
+	ContainerSizeExt, ContainerWithContentExt, EffectExt};
+use freya::elements::rect::{Rect, rect};
 use freya::i18n::t;
 use freya::icons::lucide;
-use freya::prelude::{Component, IntoElement, WritableUtils, use_state};
+use freya::prelude::{Color, Component, IntoElement, Platform, WinitPlatformExt,
+	WritableUtils, use_state};
 use freya::radio::use_radio;
+use freya::torin::alignment::Alignment;
 use freya::torin::position::Position;
 use freya::torin::size::Size;
+use freya::winit::window::CursorIcon;
 
 use crate::buttons::IconButton;
 
@@ -30,7 +34,9 @@ impl Component for OcsmMenu
 		let mut show = use_state(|| false);
 		
 		return rect()
+			.cursor(CursorIcon::Pointer)
 			.position(Position::new_absolute())
+			.vertical()
 			
 			.child(
 				IconButton::new(lucide::menu())
@@ -48,26 +54,60 @@ impl Component for OcsmMenu
 					.maybe_child(self.home.then(||
 						MenuButton::new()
 							.on_press(move |_| currentContent.set(ActiveContent::Home))
-							.child(t!("menu_home"))
+							
+							.child(self.generateButton(
+								lucide::house(),
+								t!("menu_home"),
+								None
+							))
 					))
 					
 					.maybe_child(self.newSheet.then(||
 						MenuButton::new()
 							.on_press(move |_| currentContent.set(ActiveContent::Game(GameSystem::None)))
-							.child(t!("menu_newSheet"))
+							
+							.child(self.generateButton(
+								lucide::file(),
+								t!("menu_newSheet"),
+								None
+							))
 					))
 					
 					.maybe_child(self.loadSheet.then(||
 						MenuButton::new()
 							.on_press(move |_| println!("This should trigger the load process"))
-							.child(t!("menu_loadSheet"))
+							
+							.child(self.generateButton(
+								lucide::folder_open(),
+								t!("menu_loadSheet"),
+								None
+							))
 					))
 					
 					.maybe_child(self.saveSheet.then(||
 						MenuButton::new()
 							.on_press(move |_| println!("This should trigger the save process"))
-							.child(t!("menu_saveSheet"))
+							
+							.child(self.generateButton(
+								lucide::save(),
+								t!("menu_saveSheet"),
+								None
+							))
 					))
+					
+					.child(
+						MenuButton::new()
+							.on_press({
+								let this = self.clone();
+								move |_| this.quitHandler()
+							})
+							
+							.child(self.generateButton(
+								lucide::app_window(),
+								t!("menu_quit"),
+								Color::from_rgb(200, 75, 75)
+							))
+					)
 			}));
 	}
 }
@@ -116,5 +156,35 @@ impl OcsmMenu
 	{
 		self.saveSheet = true;
 		return self;
+	}
+
+	fn generateButton(&self,
+		icon: impl Into<ImageSource>,
+		text: impl IntoElement,
+		color: impl Into<Option<Color>>,
+	) -> Rect
+	{
+		let mut svg = SvgViewer::new(icon)
+			.height(Size::px(16.0))
+			.width(Size::px(16.0));
+		
+		if let Some(color) = color.into()
+		{
+			svg = svg.color(color);
+		}
+		
+		return rect()
+			.cross_align(Alignment::Center)
+			.horizontal()
+			.spacing(5.0)
+			
+			.child(svg)
+			.child(text);
+	}
+	
+	fn quitHandler(&self)
+	{
+		let platform = Platform::get();
+		platform.close_window(platform.current_window().id.into());
 	}
 }

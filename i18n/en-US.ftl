@@ -13,6 +13,7 @@ menu_home = Home
 menu_loadSheet = Open
 menu_newSheet = New
 menu_saveSheet = Save
+menu_quit = Quit
 
 # ----- Chronicles of Darkness -----
 cofd_systemLabel = Chronicles of Darkness
