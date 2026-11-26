@@ -58,15 +58,19 @@ This application is not intended to be a replacement for official game system so
 	- [ ] Changeling: The Lost - Second Edition
 	- [ ] Mage: The Awakening - Second Edition
 		<!-- - Includes a Spellcasting Calculator to quickly determine your dice pool and paradox risk! -->
-	- [x] Vampire: The Requiem - Second Edition
+	- [ ] Vampire: The Requiem - Second Edition
+	- [ ] Werewolf: The Forsaken - Second Edition
 - Dungeons & Dragons
 	- [ ] 5th Edition
+	- [ ] 5.5 Edition
 - Lancer
 	- [ ] First Edition
 - Pathfinder
 	- [ ] Second Edition
 - World of Darkness
+	- [ ] Vampire: The Masquerade V20
 	- [ ] Vampire: The Masquerade V5
+	- [ ] Vampire: The Masquerade V6
 
 ...and more to come in the future!
 
@@ -135,6 +139,6 @@ The journey to today has brought the project into contact with numerous GUI solu
 - [Godot](https://godotengine.org)
 - [gtk-rs](https://gtk-rs.org)
 
-All of these have their strengths and their weaknesses and using each of them has been a beneficial learning experience for me. As for OCSM, I have settled upon using [Freya](https://freyaui.dev) for the foreseeable future, both because it allows the project to be written purely in [Rust](https://rust-lang.org) and because it leverages the best parts of [Dioxus](https://dioxuslabs.com) without the complications which result from using a web frontend for an offline desktop application.
+All of these have their strengths and their weaknesses and using each of them has been a beneficial learning experience for me. As for OCSM, I have settled upon using [Freya](https://freyaui.dev) for the foreseeable future, both because it allows the project to be written purely in [Rust](https://rust-lang.org) and because it avoids the complications which result from using a web frontend for an offline desktop application.
 
 Anyway, thank you for making it all the way through my rambling!
