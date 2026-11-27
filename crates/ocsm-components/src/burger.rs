@@ -55,10 +55,9 @@ impl Component for OcsmMenu
 						MenuButton::new()
 							.on_press(move |_| currentContent.set(ActiveContent::Home))
 							
-							.child(self.generateButton(
-								lucide::house(),
+							.child(self.generateIconButton(
 								t!("menu_home"),
-								None
+								lucide::house()
 							))
 					))
 					
@@ -66,10 +65,9 @@ impl Component for OcsmMenu
 						MenuButton::new()
 							.on_press(move |_| currentContent.set(ActiveContent::Game(GameSystem::None)))
 							
-							.child(self.generateButton(
-								lucide::file(),
+							.child(self.generateIconButton(
 								t!("menu_newSheet"),
-								None
+								lucide::file()
 							))
 					))
 					
@@ -77,10 +75,9 @@ impl Component for OcsmMenu
 						MenuButton::new()
 							.on_press(move |_| println!("This should trigger the load process"))
 							
-							.child(self.generateButton(
-								lucide::folder_open(),
+							.child(self.generateIconButton(
 								t!("menu_loadSheet"),
-								None
+								lucide::folder_open()
 							))
 					))
 					
@@ -88,10 +85,9 @@ impl Component for OcsmMenu
 						MenuButton::new()
 							.on_press(move |_| println!("This should trigger the save process"))
 							
-							.child(self.generateButton(
-								lucide::save(),
+							.child(self.generateIconButton(
 								t!("menu_saveSheet"),
-								None
+									lucide::save()
 							))
 					))
 					
@@ -102,9 +98,9 @@ impl Component for OcsmMenu
 								move |_| this.quitHandler()
 							})
 							
-							.child(self.generateButton(
-								lucide::app_window(),
+							.child(self.generateColoredButton(
 								t!("menu_quit"),
+								lucide::app_window(),
 								Color::from_rgb(200, 75, 75)
 							))
 					)
@@ -157,16 +153,39 @@ impl OcsmMenu
 		self.saveSheet = true;
 		return self;
 	}
-
+	
+	#[allow(unused)]
 	fn generateButton(&self,
-		icon: impl Into<ImageSource>,
 		text: impl IntoElement,
+	) -> Rect
+	{
+		return rect()
+			.cross_align(Alignment::Center)
+			.horizontal()
+			.spacing(5.0)
+			
+			.child(text);
+	}
+	
+	fn generateIconButton(&self,
+		text: impl IntoElement,
+		icon: impl Into<ImageSource>,
+	) -> Rect
+	{
+		return self.generateColoredButton(text, icon, None);
+	}
+	
+	fn generateColoredButton(&self,
+		text: impl IntoElement,
+		icon: impl Into<ImageSource>,
 		color: impl Into<Option<Color>>,
 	) -> Rect
 	{
+		let iconSize = Size::px(16.0);
+		
 		let mut svg = SvgViewer::new(icon)
-			.height(Size::px(16.0))
-			.width(Size::px(16.0));
+			.height(iconSize.clone())
+			.width(iconSize);
 		
 		if let Some(color) = color.into()
 		{
