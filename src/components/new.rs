@@ -1,6 +1,7 @@
 use components::burger::OcsmMenu;
-use data::enums::{ActiveContent, DataChannel};
+use data::enums::DataChannel;
 use data::game::GameSystem;
+use data::state::AppState;
 use freya::components::{Button, ButtonLayoutThemePartialExt};
 use freya::elements::extensions::{ChildrenExt, ContainerPositionExt,
 	ContainerSizeExt, ContainerWithContentExt, TextStyleExt};
@@ -8,8 +9,7 @@ use freya::elements::label::label;
 use freya::elements::rect::{Rect, rect};
 use freya::i18n::t;
 use freya::prelude::{Component, Element, FontWeight, IntoElement,
-	IntoWritableSetter, TextAlign, WritableSetter, WritableUtils, use_side_effect,
-	use_state};
+	IntoWritableSetter, TextAlign, WritableSetter, use_side_effect, use_state};
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
@@ -23,7 +23,7 @@ impl Component for NewSheetElement
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut currentContent = use_radio::<ActiveContent, DataChannel>(DataChannel::ActiveContent);
+		let mut appState = use_radio::<AppState, DataChannel>(DataChannel::AppState);
 		
 		let buttonPressed = use_state(|| None);
 		
@@ -31,7 +31,7 @@ impl Component for NewSheetElement
 		
 		use_side_effect(move || if let Some(game) = buttonPressed()
 		{
-			currentContent.set(ActiveContent::Game(game));
+			appState.write().activate(game);
 		});
 		
 		return rect()

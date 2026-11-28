@@ -37,36 +37,7 @@ pub struct CofdSheet
 	pub willpower: u64,
 }
 
-impl CharacterSheet for CofdSheet
-{
-	fn update(&mut self, other: &Self)
-	{
-		self.age = other.age;
-		self.armor = other.armor.clone();
-		self.aspirations = other.aspirations.clone();
-		self.attributes = other.attributes;
-		self.beats = other.beats;
-		self.chronicle = other.chronicle.clone();
-		self.concept = other.concept.clone();
-		self.conditions = other.conditions.clone();
-		self.equipment = other.equipment.clone();
-		self.experience = other.experience;
-		self.faction = other.faction.clone();
-		self.group = other.group.clone();
-		self.health = other.health;
-		self.integrity = other.integrity;
-		self.merits = other.merits.clone();
-		self.name = other.name.clone();
-		self.player = other.player.clone();
-		self.size = other.size;
-		self.skills = other.skills;
-		self.specialties = other.specialties.clone();
-		self.vice = other.vice.clone();
-		self.virtue = other.virtue.clone();
-		self.weapons = other.weapons.clone();
-		self.willpower = other.willpower;
-	}
-}
+impl CharacterSheet for CofdSheet {}
 
 impl Default for CofdSheet
 {

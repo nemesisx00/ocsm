@@ -1,5 +1,6 @@
 use data::enums::{ActiveContent, DataChannel};
 use data::game::GameSystem;
+use data::state::AppState;
 use freya::components::{ImageSource, Menu, MenuButton, SvgViewer};
 use freya::elements::extensions::{ChildrenExt, ContainerPositionExt,
 	ContainerSizeExt, ContainerWithContentExt, EffectExt};
@@ -29,7 +30,7 @@ impl Component for OcsmMenu
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut currentContent = use_radio::<ActiveContent, DataChannel>(DataChannel::ActiveContent);
+		let mut appState = use_radio::<AppState, DataChannel>(DataChannel::AppState);
 		
 		let mut show = use_state(|| false);
 		
@@ -53,7 +54,7 @@ impl Component for OcsmMenu
 					
 					.maybe_child(self.home.then(||
 						MenuButton::new()
-							.on_press(move |_| currentContent.set(ActiveContent::Home))
+							.on_press(move |_| appState.write().activate(ActiveContent::Home))
 							
 							.child(self.generateIconButton(
 								t!("menu_home"),
@@ -63,7 +64,7 @@ impl Component for OcsmMenu
 					
 					.maybe_child(self.newSheet.then(||
 						MenuButton::new()
-							.on_press(move |_| currentContent.set(ActiveContent::Game(GameSystem::None)))
+							.on_press(move |_| appState.write().activate(GameSystem::None))
 							
 							.child(self.generateIconButton(
 								t!("menu_newSheet"),
@@ -73,7 +74,7 @@ impl Component for OcsmMenu
 					
 					.maybe_child(self.loadSheet.then(||
 						MenuButton::new()
-							.on_press(move |_| println!("This should trigger the load process"))
+							.on_press(move |_| appState.write().loadRequested = true)
 							
 							.child(self.generateIconButton(
 								t!("menu_loadSheet"),
@@ -83,7 +84,7 @@ impl Component for OcsmMenu
 					
 					.maybe_child(self.saveSheet.then(||
 						MenuButton::new()
-							.on_press(move |_| println!("This should trigger the save process"))
+							.on_press(move |_| appState.write().saveRequested = true)
 							
 							.child(self.generateIconButton(
 								t!("menu_saveSheet"),

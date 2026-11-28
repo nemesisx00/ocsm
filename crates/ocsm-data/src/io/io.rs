@@ -1,18 +1,50 @@
-use std::fs::File;
+use std::fs::{File, create_dir_all};
 use std::io::{BufReader, BufWriter, Read, Write};
 use std::path::PathBuf;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, anyhow};
 use directories::BaseDirs;
 use rfd::{AsyncFileDialog, FileDialog};
-use serde::de::DeserializeOwned;
 use serde::Serialize;
+use serde::de::DeserializeOwned;
+use serde_json::Value;
 
-use crate::io::{SaveFile, SaveFileExtension};
+use crate::constants::AppDirName;
+use crate::game::GameSystem;
+use crate::io::{SaveFileKey, SaveFile, SaveFileExtension};
 use crate::traits::CharacterSheet;
 
-pub fn loadFromFile<'a, T>(path: impl Into<PathBuf>) -> Result<SaveFile<T>>
-	where T: CharacterSheet + DeserializeOwned
+fn extractGameSystemFromJson(json: String) -> Result<GameSystem>
+{
+	let value: Value = serde_json::from_str(&json)?;
+	let system: GameSystem = serde_json::from_value(value[SaveFileKey::GameSystem.as_ref()].clone())?;
+	
+	return Ok(system);
+}
+
+pub fn loadAppDataFromFile<T: DeserializeOwned>(name: impl Into<String>) -> Result<T>
+{
+	if let Some(dirs) = BaseDirs::new()
+	{
+		let path = dirs.config_dir()
+			.join(AppDirName)
+			.join(name.into())
+			.to_path_buf();
+		
+		let file = File::open(&path)
+			.context(format!("Failed to open file for reading at: {:?}", path))?;
+		let mut reader = BufReader::new(file);
+		
+		let mut json = String::default();
+		reader.read_to_string(&mut json)?;
+	
+		return Ok(serde_json::from_str(&json)?);
+	}
+	
+	return Err(anyhow!("Unable to identify the path to the user's config directory"));
+}
+
+pub fn loadFromFile(path: impl Into<PathBuf>) -> Result<(GameSystem, String)>
 {
 	let path = path.into();
 	let file = File::open(&path)
@@ -21,8 +53,10 @@ pub fn loadFromFile<'a, T>(path: impl Into<PathBuf>) -> Result<SaveFile<T>>
 	
 	let mut json = String::default();
 	reader.read_to_string(&mut json)?;
+
+	let gameSystem = extractGameSystemFromJson(json.clone())?;
 	
-	return Ok(serde_json::from_str::<SaveFile<T>>(&json)?);
+	return Ok((gameSystem, json));
 }
 
 pub fn loadFileChooser() -> Option<PathBuf>
@@ -77,7 +111,7 @@ pub async fn saveFileChooserAsync() -> Option<PathBuf>
 	return Some(file.path().into());
 }
 
-pub fn saveToFile<T>(sheet: impl Into<SaveFile<T>>, path: impl Into<PathBuf>) -> Result<()>
+pub fn saveToFile<T>(saveFile: impl Into<SaveFile<T>>, path: impl Into<PathBuf>) -> Result<()>
 	where T: CharacterSheet + Serialize
 {
 	let path = path.into();
@@ -85,9 +119,40 @@ pub fn saveToFile<T>(sheet: impl Into<SaveFile<T>>, path: impl Into<PathBuf>) ->
 		.context(format!("Failed to open file for writing at: {:?}", path))?;
 	
 	let mut writer = BufWriter::new(file);
-	let json = serde_json::to_string_pretty(&sheet.into())?;
+	let json = serde_json::to_string_pretty(&saveFile.into())?;
 	_ = writer.write_all(json.as_bytes())
 		.context(format!("Failed to write json to file at: {:?}", path))?;
 	
 	return Ok(());
+}
+
+pub fn saveAppDataToFile<T: Serialize>(name: impl Into<String>, data: impl Into<T>) -> Result<()>
+{
+	if let Some(dirs) = BaseDirs::new()
+	{
+		let path = dirs.config_dir()
+			.join(AppDirName)
+			.join(name.into())
+			.to_path_buf();
+		
+		if !path.exists()
+		{
+			if let Some(dir) = path.parent()
+			{
+				create_dir_all(dir)?;
+			}
+		}
+		
+		let file = File::create(&path)
+			.context(format!("Failed to open file for writing at: {:?}", path))?;
+		
+		let mut writer = BufWriter::new(file);
+		let json = serde_json::to_string_pretty(&data.into())?;
+		_ = writer.write_all(json.as_bytes())
+			.context(format!("Failed to write json to file at: {:?}", path))?;
+		
+		return Ok(());
+	}
+	
+	return Err(anyhow!("Unable to identify the path to the user's config directory"));
 }

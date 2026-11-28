@@ -1,11 +1,11 @@
 use freya::radio::RadioChannel;
 
-use super::ActiveContent;
+use crate::state::AppState;
 
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum DataChannel
 {
-	ActiveContent,
+	AppState,
 }
 
-impl RadioChannel<ActiveContent> for DataChannel {}
+impl RadioChannel<AppState> for DataChannel {}

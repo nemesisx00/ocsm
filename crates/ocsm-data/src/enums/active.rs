@@ -10,3 +10,11 @@ pub enum ActiveContent
 	#[default]
 	Home,
 }
+
+impl From<GameSystem> for ActiveContent
+{
+	fn from(value: GameSystem) -> Self
+	{
+    	return ActiveContent::Game(value);
+	}
+}
