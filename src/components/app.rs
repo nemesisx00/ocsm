@@ -1,22 +1,24 @@
 use cofd::components::CofdSheetElement;
 use cofd::data::sheet::CofdSheet;
-use cofd::io::loadCofdSheet;
+use cofd::io::{loadCofdSheet, saveCofdSheet};
+use data::config::{AppConfig, AppConfigFileName};
 use data::constants::{BackgroundColor, BorderColor, ButtonBackgroundColor,
 	CornerRadius, TextColor};
 use data::enums::{ActiveContent, DataChannel};
 use data::game::GameSystem;
-use data::io::{SaveFile, loadAppDataFromFile, loadFileChooser, loadFromFile, saveAppDataToFile, saveFileChooser, saveToFile};
+use data::io::{loadFileChooser, loadFromAppConfig, loadFromAppData,
+	loadFromFile, saveFileChooser, saveToAppData};
 use data::state::{AppState, AppStateFileName};
 use freya::elements::extensions::BackgroundExt;
 use freya::i18n::{I18nConfig, Locale, langid, use_init_i18n};
 use freya::prelude::{App, ButtonLayoutThemePreference, ChildrenExt, ColorsSheet,
 	ContainerExt, ContainerSizeExt, ContainerWithContentExt, Content, Gaps,
 	IntoElement, Preference, Size, Theme, WritableUtils, dark_theme, rect,
-	use_init_theme, use_side_effect};
+	use_hook, use_init_theme, use_side_effect};
 use freya::radio::{Radio, use_init_radio_station, use_radio};
+use tracing::{error, info, warn};
 
-use crate::components::HomeElement;
-use crate::components::new::NewSheetElement;
+use super::{ConfigElement, HomeElement, NewSheetElement};
 
 #[derive(Clone, PartialEq)]
 pub struct OcsmApp;
@@ -35,19 +37,39 @@ impl App for OcsmApp
 		
 		use_init_theme(appTheme);
 		
-		use_init_radio_station::<AppState, DataChannel>(|| match loadAppDataFromFile::<AppState>(AppStateFileName)
+		use_init_radio_station::<AppConfig, DataChannel>(|| match loadFromAppConfig::<AppConfig>(AppConfigFileName)
 		{
 			Err(e) => {
-				println!("Error loading appState from file: {:?}", e);
+				error!("Error loading appConfig from file: {:?}", e);
 				Default::default()
-			},
-			Ok(appState) => appState
+			}
+			
+			Ok(appConfig) => appConfig,
+		});
+		
+		let appConfig = use_radio::<AppConfig, DataChannel>(DataChannel::AppConfig);
+		
+		use_init_radio_station::<AppState, DataChannel>(|| match loadFromAppData::<AppState>(AppStateFileName)
+		{
+			Err(e) => {
+				error!("Error loading appState from file: {:?}", e);
+				appConfig.read().cloned().into()
+			}
+			
+			Ok(appState) => {
+				let mut appState = appState;
+				appState.maxRecentSheets = appConfig.read().maxRecentSheets;
+				appState.truncateRecentSheets();
+				appState
+			}
 		});
 		
 		use_init_radio_station::<CofdSheet, GameSystem>(Default::default);
 		
 		let appState = use_radio::<AppState, DataChannel>(DataChannel::AppState);
 		let cofdSheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		
+		use_hook(|| saveAppState(appState.clone()));
 		
 		let activeContent = appState.read().activeContent;
 		let element = match activeContent
@@ -57,7 +79,8 @@ impl App for OcsmApp
 				GameSystem::None => NewSheetElement::new().into_element(),
 				GameSystem::Cofd => CofdSheetElement::new().into_element(),
 			}
-			
+
+			ActiveContent::Config => ConfigElement::new().into_element(),
 			ActiveContent::Home => HomeElement::new().into_element(),
 		};
 		
@@ -114,29 +137,33 @@ fn handleLoadRequest(
 			Some(path) => Some(path),
 		};
 		
-		if let Some(chosenPath) = chosenPath
+		match chosenPath
 		{
-			match loadFromFile(chosenPath.clone())
-			{
-				Err(e) => println!("Failed to load sheet from file: {:?}", e),
-				
-				Ok((gameSystem, json)) => match gameSystem
+			None => error!("No chosen path when attempting to load a sheet."),
+			
+			Some(chosenPath) => {
+				match loadFromFile(chosenPath.clone())
 				{
-					GameSystem::Cofd => match loadCofdSheet(json, chosenPath.clone(), appState.clone(), cofdSheet.into())
-					{
-						Err(e) => println!("Failed parsing Cofd sheet: {:?}", e),
-						Ok(_) => {
-							println!("Successfully loaded sheet");
-							appState.write().addRecentEntry(chosenPath, GameSystem::Cofd);
-							saveAppState(appState.clone());
-						},
-					}
+					Err(e) => error!("Failed to load sheet from file: {:?}", e),
 					
-					_ => println!("Invalid game system value: {:?}", gameSystem),
+					Ok((gameSystem, json)) => match gameSystem
+					{
+						GameSystem::Cofd => match loadCofdSheet(json, chosenPath.clone(), appState.clone(), cofdSheet.into())
+						{
+							Err(e) => error!("Failed parsing Cofd sheet: {:?}", e),
+							Ok(_) => {
+								info!("Successfully loaded sheet");
+								appState.write().addRecentEntry(chosenPath, GameSystem::Cofd);
+								saveAppState(appState.clone());
+							},
+						}
+						
+						_ => warn!("Invalid game system value: {:?}", gameSystem),
+					}
 				}
 			}
 		}
-
+		
 		appState.write().loadPath = None;
 		appState.write().loadRequested = false;
 	}
@@ -152,40 +179,28 @@ fn handleSaveRequest(
 	
 	if appState.read().saveRequested
 	{
-		let savePath = match appState.read().currentSavePath.clone()
+		let chosenPath = match appState.read().currentSavePath.clone()
 		{
 			None => saveFileChooser(),
-			Some(chosenPath) => Some(chosenPath),
+			Some(path) => Some(path),
 		};
 		
-		if let Some(chosenPath) = savePath
+		match chosenPath
 		{
-			let active = appState.read().activeContent;
-			match active
-			{
-				ActiveContent::Game(system) => match system
+			None => error!("No chosen path when attempting to save a sheet."),
+			
+			Some(chosenPath) => {
+				let active = appState.read().activeContent;
+				match active
 				{
-					GameSystem::Cofd => {
-						println!("Saving Chronicles of Darkness sheet");
-						let sheet = cofdSheet.into().read().clone();
-						match saveToFile::<CofdSheet>(
-							SaveFile::<CofdSheet>::new(GameSystem::Cofd, sheet),
-							chosenPath.clone()
-						)
-						{
-							Err(e) => println!("Failed to save sheet: {:?}", e),
-							Ok(_) => {
-								println!("Succeeded in saving sheet");
-								appState.write().addRecentEntry(chosenPath.clone(), GameSystem::Cofd);
-								saveAppState(appState.clone());
-								appState.write().currentSavePath = Some(chosenPath);
-							}
-						}
+					ActiveContent::Game(system) => match system
+					{
+						GameSystem::Cofd => saveCofdSheet(appState, cofdSheet, chosenPath),
+						_ => {}
 					}
 					
 					_ => {}
 				}
-				_ => {}
 			}
 		}
 		
@@ -197,10 +212,10 @@ fn saveAppState(
 	appState: impl Into<Radio<AppState, DataChannel>>,
 )
 {
-	match saveAppDataToFile::<AppState>(AppStateFileName, appState.into().read().cloned())
+	match saveToAppData::<AppState>(AppStateFileName, appState.into().read().cloned())
 	{
-		Err(e) => println!("Error saving appState: {:?}", e),
-		Ok(_) => println!("Saved appState"),
+		Err(e) => error!("Error saving appState: {:?}", e),
+		Ok(_) => info!("Saved appState"),
 	}
 }
 

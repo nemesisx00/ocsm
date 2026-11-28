@@ -9,6 +9,7 @@ pub enum ActiveContent
 	Game(GameSystem),
 	#[default]
 	Home,
+	Config,
 }
 
 impl From<GameSystem> for ActiveContent

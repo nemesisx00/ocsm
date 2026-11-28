@@ -1,9 +1,8 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Local};
 use components::burger::OcsmMenu;
 use data::constants::{BorderColor, DateTimeFormat_12, DateTimeFormat_24};
-use data::enums::DataChannel;
+use data::enums::{ActiveContent, DataChannel};
 use data::game::GameSystem;
 use data::state::{AppState, RecentSheetEntry};
 use freya::components::Button;
@@ -20,6 +19,7 @@ use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
+use jiff::tz::TimeZone;
 
 #[derive(Clone, PartialEq)]
 pub struct HomeElement;
@@ -84,6 +84,14 @@ impl Component for HomeElement
 							.on_press(move |_| appState.write().loadRequested = true)
 							
 							.child(t!("home_loadSheet"))
+					)
+					
+					.child(
+						Button::new()
+							.cursor(CursorIcon::Pointer)
+							.on_press(move |_| appState.write().activate(ActiveContent::Config))
+							
+							.child(t!("home_config"))
 					)
 			)
 			
@@ -200,12 +208,10 @@ impl HomeElement
 			.to_str()
 			.unwrap()
 			.to_string();
-		
-		let timestamp: DateTime<Local> = entry.timestamp.into();
-		let _timestamp24 = timestamp.format(DateTimeFormat_24.into())
-			.to_string();
-		let timestamp = timestamp.format(DateTimeFormat_12.into())
-			.to_string();
+
+		let dateTime = entry.timestamp.with_time_zone(TimeZone::system());
+		let _timestamp24 = dateTime.strftime(DateTimeFormat_24).to_string();
+		let timestamp = dateTime.strftime(DateTimeFormat_12).to_string();
 		
 		return Button::new()
 			.cursor(CursorIcon::Pointer)

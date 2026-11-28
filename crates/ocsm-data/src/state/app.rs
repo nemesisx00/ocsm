@@ -2,7 +2,9 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{enums::ActiveContent, game::GameSystem};
+use crate::config::AppConfig;
+use crate::enums::ActiveContent;
+use crate::game::GameSystem;
 use super::RecentSheetEntry;
 
 pub const AppStateFileName: &str = "appState.json";
@@ -22,7 +24,9 @@ pub struct AppState
 	#[serde(skip)]
 	pub loadRequested: bool,
 	
+	#[serde(skip)]
 	pub maxRecentSheets: usize,
+	
 	pub recentSheets: Vec<RecentSheetEntry>,
 	
 	#[serde(skip)]
@@ -42,6 +46,18 @@ impl Default for AppState
 			maxRecentSheets: 10,
 			recentSheets: Default::default(),
 			saveRequested: Default::default(),
+		};
+	}
+}
+
+impl From<AppConfig> for AppState
+{
+	fn from(value: AppConfig) -> Self
+	{
+		return Self
+		{
+			maxRecentSheets: value.maxRecentSheets,
+			..Default::default()
 		};
 	}
 }
@@ -70,7 +86,7 @@ impl AppState
 		}
 		else
 		{
-			if self.recentSheets.len() >= self.maxRecentSheets
+			while self.recentSheets.len() >= self.maxRecentSheets
 			{
 				self.recentSheets.sort();
 				self.recentSheets.reverse();
@@ -82,5 +98,16 @@ impl AppState
 		
 		self.recentSheets.sort();
 		self.recentSheets.reverse();
+	}
+
+	pub fn truncateRecentSheets(&mut self)
+	{
+		self.recentSheets.sort();
+		self.recentSheets.reverse();
+		
+		while self.recentSheets.len() > self.maxRecentSheets
+		{
+			_ = self.recentSheets.pop();
+		}
 	}
 }

@@ -1,9 +1,14 @@
 appTitle = Open Character Sheet Manager
 
 # HomeElement
+home_config = Settings
 home_newSheet = New Sheet
 home_loadSheet = Open Sheet
 home_recentSheets = Recent Sheets
+
+# ConfigElement
+config_title = Settings
+config_maxRecentSheets = Max Recent Sheets
 
 # NewSheetElement
 new_gameSystem = Game System

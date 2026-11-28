@@ -1,7 +1,7 @@
 use std::cmp::Ordering;
 use std::path::PathBuf;
 
-use chrono::{DateTime, Utc};
+use jiff::{ZonedDateTime, tz::TimeZone};
 use serde::{Deserialize, Serialize};
 
 use crate::game::GameSystem;
@@ -11,7 +11,7 @@ pub struct RecentSheetEntry
 {
 	pub filePath: PathBuf,
 	pub gameSystem: GameSystem,
-	pub timestamp: DateTime<Utc>,
+	pub timestamp: ZonedDateTime,
 }
 
 impl PartialOrd for RecentSheetEntry
@@ -33,7 +33,8 @@ impl RecentSheetEntry
 		{
 			filePath: filePath.into(),
 			gameSystem: gameSystem.into(),
-			timestamp: Utc::now(),
+			timestamp: ZonedDateTime::now()
+				.with_time_zone(TimeZone::UTC),
 		};
 	}
 	

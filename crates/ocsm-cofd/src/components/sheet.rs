@@ -169,7 +169,9 @@ impl Component for CofdSheetElement
 			
 			.child(
 				OcsmMenu::new()
-					.toggleAll()
+					.home()
+					.newSheet()
+					.saveSheet()
 			);
 	}
 }

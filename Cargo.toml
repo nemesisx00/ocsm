@@ -18,16 +18,19 @@ data = { workspace = true }
 
 anyhow = { workspace = true }
 bytes = { workspace = true }
-chrono = { workspace = true }
 directories = { workspace = true }
 freya = { workspace = true }
 itertools = { workspace = true }
+jiff = { workspace = true }
 rfd = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde_with = { workspace = true }
 strum = { workspace = true }
 strum_macros = { workspace = true }
+tracing = { workspace = true }
+tracing-appender = { workspace = true }
+tracing-subscriber = { workspace = true }
 warnings = { workspace = true }
 
 [lints]
@@ -48,16 +51,19 @@ data = { package="ocsm-data", path = "crates/ocsm-data", version = "0.1.0" }
 
 anyhow = "1"
 bytes = "1"
-chrono = { version = "0", features = [ "serde" ] }
 directories = "5"
 freya = { version = "0.5", features = [ "i18n", "icons-lucide", "radio" ] }
 itertools = "0"
+jiff = { version = "1", features = [ "serde" ] }
 rfd = "0"
 serde = { version = "1", features = [ "derive" ] }
 serde_json = "1"
 serde_with = "3"
 strum = "0"
 strum_macros = "0"
+tracing = "0.1"
+tracing-appender = "0.2.5"
+tracing-subscriber = "0.3.23"
 warnings = "0.2.1"
 
 [workspace.lints.rust]

@@ -11,16 +11,17 @@ data = { workspace = true }
 
 anyhow = { workspace = true }
 bytes = { workspace = true }
-chrono = { workspace = true }
 directories = { workspace = true }
 freya = { workspace = true }
 itertools = { workspace = true }
+jiff = { workspace = true }
 rfd = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde_with = { workspace = true }
 strum = { workspace = true }
 strum_macros = { workspace = true }
+tracing = { workspace = true }
 warnings = { workspace = true }
 
 [lints]

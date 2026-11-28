@@ -4,6 +4,9 @@ pub const AppDirName: &str = "ocsm";
 pub const AppTitle: &str = "Open Character Sheet Manager";
 pub const DefaultWindowSize: (f64, f64) = (1280.0, 720.0);
 pub const MinimumWindowSize: (f64, f64) = (880.0, 495.0);
+pub const LogPath: &str = "logs";
+pub const LogPrefix: &str = "app.log";
+pub const LogMaxDaysKeep: i64 = 32;
 
 pub const DateTimeFormat_24: &str = "%Y-%m-%d %H:%M";
 pub const DateTimeFormat_12: &str = "%Y-%m-%d %I:%M %p";
