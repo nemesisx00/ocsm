@@ -1,13 +1,12 @@
 use components::stateful::StatefulTrack;
 use data::stateful::{StatefulMode, StatefulValue};
 use freya::elements::extensions::{ChildrenExt, ContainerConstraintsExt,
-	ContainerPositionExt, ContainerSizeExt, ContainerWithContentExt};
+	ContainerSizeExt, ContainerWithContentExt};
 use freya::elements::label::label;
 use freya::elements::rect::rect;
 use freya::prelude::{Component, IntoElement, use_side_effect, use_state};
 use freya::radio::Writable;
 use freya::torin::alignment::Alignment;
-use freya::torin::content::Content;
 use freya::torin::size::Size;
 
 #[derive(Clone, PartialEq)]
@@ -31,25 +30,32 @@ impl Component for DotsRow
 		});
 		
 		return rect()
-			.center()
-			.content(Content::Flex)
+			.cross_align(Alignment::Center)
 			.horizontal()
-			.main_align(Alignment::SpaceEvenly)
-			.margin((0.0, 50.0, 0.0, 25.0))
+			.main_align(Alignment::SpaceAround)
+			.spacing(10.0)
 			.width(Size::flex(1.0))
 			
 			.child(
-				label()
-					.min_width(Size::px(130.0))
-					.text(self.label.clone())
+				rect()
+					.horizontal()
+					.main_align(Alignment::End)
+					.min_width(Size::px(100.0))
+					.width(Size::percent(50.0))
+					
+					.child(
+						label()
+							.text(self.label.clone())
+							.min_width(Size::px(100.0))
+					)
 			)
 			
 			.child(
 				StatefulTrack::new(statefulValue)
-					.alignment(Alignment::SpaceAround)
 					.maximumValue(self.max)
 					.minimumValue(self.min)
 					.mode(StatefulMode::CircleOne)
+					.width(Size::percent(50.0))
 			);
 	}
 }

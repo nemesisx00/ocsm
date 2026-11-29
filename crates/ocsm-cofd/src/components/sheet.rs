@@ -17,7 +17,7 @@ use crate::components::info::{CofdAspirationsElement, CofdConditionsElement};
 use crate::components::inventory::{CofdEquipmentElement, CofdWeaponsElement};
 use crate::components::merits::CofdMeritsElement;
 use crate::components::skills::CofdSpecialtiesElement;
-use crate::components::traits::derived::CofdDerivedTraits;
+use crate::components::traits::derived::CofdDerivedTraitsElement;
 use crate::components::traits::element::CofdTraitsElement;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -74,7 +74,7 @@ impl Component for CofdSheetElement
 				rect()
 					.content(Content::Flex)
 					.horizontal()
-					.main_align(Alignment::Center)
+					.main_align(Alignment::SpaceEvenly)
 					.spacing(5.0)
 					.width(Size::flex(1.0))
 					
@@ -121,7 +121,7 @@ impl Component for CofdSheetElement
 							.width(Size::flex(1.0))
 							
 							.child(CofdDetailsElement::new())
-							.child(CofdDerivedTraits::new())
+							.child(CofdDerivedTraitsElement::new())
 					)
 			))
 			

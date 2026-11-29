@@ -52,14 +52,14 @@ impl Component for CofdDetailsElement
 			.vertical()
 			.width(Size::flex(1.0))
 			
-			.child(self.generateStringRow(t!("cofd_detailsCharacterName"), labelWidth.clone(), characterName))
-			.child(self.generateStringRow(t!("cofd_detailsPlayerName"), labelWidth.clone(), playerName))
-			.child(self.generateStringRow(t!("cofd_detailsConcept"), labelWidth.clone(), concept))
-			.child(self.generateStringRow(t!("cofd_detailsVirtue"), labelWidth.clone(), virtue))
-			.child(self.generateStringRow(t!("cofd_detailsVice"), labelWidth.clone(), vice))
-			.child(self.generateStringRow(t!("cofd_detailsChronicle"), labelWidth.clone(), chronicle))
-			.child(self.generateStringRow(t!("cofd_detailsFaction"), labelWidth.clone(), faction))
-			.child(self.generateStringRow(t!("cofd_detailsGroupName"), labelWidth.clone(), groupName))
+			.child(generateStringRow(t!("cofd_detailsCharacterName"), labelWidth.clone(), characterName))
+			.child(generateStringRow(t!("cofd_detailsPlayerName"), labelWidth.clone(), playerName))
+			.child(generateStringRow(t!("cofd_detailsConcept"), labelWidth.clone(), concept))
+			.child(generateStringRow(t!("cofd_detailsVirtue"), labelWidth.clone(), virtue))
+			.child(generateStringRow(t!("cofd_detailsVice"), labelWidth.clone(), vice))
+			.child(generateStringRow(t!("cofd_detailsChronicle"), labelWidth.clone(), chronicle))
+			.child(generateStringRow(t!("cofd_detailsFaction"), labelWidth.clone(), faction))
+			.child(generateStringRow(t!("cofd_detailsGroupName"), labelWidth.clone(), groupName))
 			
 			.child(
 				rect()
@@ -90,24 +90,28 @@ impl CofdDetailsElement
 	{
 		return Self {};
 	}
-	
-	fn generateStringRow(&self, labelText: impl Into<String>, labelWidth: impl Into<Size>, state: impl Into<Writable<String>>) -> Rect
-	{
-		return rect()
-			.content(Content::Flex)
-			.cross_align(Alignment::Center)
-			.horizontal()
-			.width(Size::flex(1.0))
-			
-			.child(
-				label()
-					.text(labelText.into())
-					.width(labelWidth.into())
-			)
-			
-			.child(
-				Input::new(state.into())
-					.width(Size::flex(1.0))
-			);
-	}
+}
+
+fn generateStringRow(
+	labelText: impl Into<String>,
+	labelWidth: impl Into<Size>,
+	state: impl Into<Writable<String>>
+) -> Rect
+{
+	return rect()
+		.content(Content::Flex)
+		.cross_align(Alignment::Center)
+		.horizontal()
+		.width(Size::flex(1.0))
+		
+		.child(
+			label()
+				.text(labelText.into())
+				.width(labelWidth.into())
+		)
+		
+		.child(
+			Input::new(state.into())
+				.width(Size::flex(1.0))
+		);
 }

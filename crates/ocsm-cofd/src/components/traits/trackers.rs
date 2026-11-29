@@ -90,13 +90,14 @@ impl Component for CofdTrackersElement
 					.vertical()
 					.width(Size::percent(33.0))
 					
-					.child("Integrity")
+					.child(t!("cofd_integrity"))
 					
 					.child(
 						StatefulTrack::new(integrity)
 							.buttonsPerRow(buttonsPerRow)
 							.mode(StatefulMode::CircleOne)
 							.maximumValue(integrityMax)
+							.rowMainAlign(Alignment::Center)
 					)
 			);
 	}

@@ -8,8 +8,8 @@ use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 use freya::elements::label::label;
 use freya::elements::rect::{Rect, rect};
 use freya::i18n::t;
-use freya::prelude::{Component, IntoElement, WritableUtils, use_side_effect,
-	use_state};
+use freya::prelude::{Component, IntoElement, WritableUtils,
+	use_side_effect, use_state};
 use freya::radio::{Writable, use_radio};
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
@@ -18,9 +18,9 @@ use freya::torin::size::Size;
 use crate::data::CofdSheet;
 
 #[derive(Clone, PartialEq)]
-pub struct CofdDerivedTraits;
+pub struct CofdDerivedTraitsElement;
 
-impl Component for CofdDerivedTraits
+impl Component for CofdDerivedTraitsElement
 {
 	fn render(&self) -> impl IntoElement
 	{
@@ -37,8 +37,6 @@ impl Component for CofdDerivedTraits
 		defense.set_if_modified(sheet.read().calculateDefense().to_string());
 		initiative.set_if_modified(sheet.read().calculateInitiativeMod().to_string());
 		speed.set_if_modified(sheet.read().calculateSpeed().to_string());
-		
-		let labelWidth = Size::flex(0.35);
 		
 		let mut beatCount = beats().one;
 		let mut experienceCount = experience() as u64;
@@ -61,6 +59,8 @@ impl Component for CofdDerivedTraits
 			sheet.write().experience = experience() as u64;
 			sheet.write().size = size() as u64;
 		});
+		
+		let labelWidth = Size::flex(0.35);
 		
 		return rect()
 			.content(Content::Flex)
@@ -135,37 +135,37 @@ impl Component for CofdDerivedTraits
 					)
 			)
 			
-			.child(self.generateDisplayRow(t!("cofd_traitsDefense"), labelWidth.clone(), defense))
-			.child(self.generateDisplayRow(t!("cofd_traitsInitiative"), labelWidth.clone(), initiative))
-			.child(self.generateDisplayRow(t!("cofd_traitsSpeed"), labelWidth.clone(), speed));
+			.child(generateDisplayRow(t!("cofd_traitsDefense"), labelWidth.clone(), defense))
+			.child(generateDisplayRow(t!("cofd_traitsInitiative"), labelWidth.clone(), initiative))
+			.child(generateDisplayRow(t!("cofd_traitsSpeed"), labelWidth.clone(), speed));
 	}
 }
 
-impl CofdDerivedTraits
+impl CofdDerivedTraitsElement
 {
 	pub fn new() -> Self
 	{
 		return Self {};
 	}
-	
-	fn generateDisplayRow(&self, labelText: impl Into<String>, labelWidth: impl Into<Size>, value: impl Into<Writable<String>>) -> Rect
-	{
-		return rect()
-			.content(Content::Flex)
-			.cross_align(Alignment::Center)
-			.horizontal()
-			.width(Size::flex(1.0))
-			
-			.child(
-				label()
-					.text(labelText.into())
-					.width(labelWidth.into())
-			)
-			
-			.child(
-				Input::new(value.into())
-					.on_validate(move |validator: InputValidator| validator.set_valid(false))
-					.width(Size::flex(1.0))
-			)
-	}
+}
+
+fn generateDisplayRow(labelText: impl Into<String>, labelWidth: impl Into<Size>, value: impl Into<Writable<String>>) -> Rect
+{
+	return rect()
+		.content(Content::Flex)
+		.cross_align(Alignment::Center)
+		.horizontal()
+		.width(Size::flex(1.0))
+		
+		.child(
+			label()
+				.text(labelText.into())
+				.width(labelWidth.into())
+		)
+		
+		.child(
+			Input::new(value.into())
+				.on_validate(move |validator: InputValidator| validator.set_valid(false))
+				.width(Size::flex(1.0))
+		)
 }

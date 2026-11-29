@@ -109,7 +109,7 @@ cofd_socialize = Socialize
 cofd_streetwise = Streetwise
 cofd_subterfuge = Subterfuge
 
-# CofdDerivedTraits
+# CofdDerivedTraitsElement
 cofd_traitsExperience = Experience
 cofd_traitsSize = Size
 cofd_traitsArmor = Armor
@@ -126,6 +126,7 @@ cofd_traitsUnskilledMental = -3 unskilled
 
 # CofdTrackersElement
 cofd_health = Health
+cofd_integrity = Integrity
 cofd_willpower = Willpower
 
 # CofdDetailsElement
