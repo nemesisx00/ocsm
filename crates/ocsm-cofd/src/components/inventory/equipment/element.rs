@@ -9,8 +9,7 @@ use freya::prelude::{Component, IntoElement};
 use freya::radio::use_radio;
 use freya::torin::size::Size;
 
-use crate::data::items::Equipment;
-use crate::data::sheet::CofdSheet;
+use crate::data::CofdSheet;
 
 use super::input::CofdEquipmentInput;
 
@@ -45,7 +44,7 @@ impl Component for CofdEquipmentElement
 							.width(Size::px(32.0))
 							.onPress({
 								let mut sheet = sheet.clone();
-								move |_| sheet.write().equipment.push(Equipment::default())
+								move |_| sheet.write().equipment.push(Default::default())
 							})
 					)
 					

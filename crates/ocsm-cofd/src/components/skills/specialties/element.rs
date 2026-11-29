@@ -8,8 +8,7 @@ use freya::prelude::{Component, IntoElement};
 use freya::radio::use_radio;
 use freya::torin::size::Size;
 
-use crate::data::sheet::CofdSheet;
-use crate::data::skills::Specialty;
+use crate::data::CofdSheet;
 use super::input::CofdSpecialtyInput;
 
 #[derive(Clone, PartialEq)]
@@ -43,7 +42,7 @@ impl Component for CofdSpecialtiesElement
 							.width(Size::px(32.0))
 							.onPress({
 								let mut sheet = sheet.clone();
-								move |_| sheet.write().specialties.push(Specialty::default())
+								move |_| sheet.write().specialties.push(Default::default())
 							})
 					)
 					

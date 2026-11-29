@@ -13,8 +13,7 @@ use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 
-use crate::data::merit::Merit;
-use crate::data::sheet::CofdSheet;
+use crate::data::{CofdSheet, Merit};
 
 #[derive(Clone, PartialEq)]
 pub struct CofdMeritInput

@@ -9,8 +9,7 @@ use freya::prelude::{Component, IntoElement};
 use freya::radio::use_radio;
 use freya::torin::size::Size;
 
-use crate::data::merit::Merit;
-use crate::data::sheet::CofdSheet;
+use crate::data::CofdSheet;
 use super::input::CofdMeritInput;
 
 #[derive(Clone, PartialEq)]
@@ -44,7 +43,7 @@ impl Component for CofdMeritsElement
 							.width(Size::px(32.0))
 							.onPress({
 								let mut sheet = sheet.clone();
-								move |_| sheet.write().merits.push(Merit::default())
+								move |_| sheet.write().merits.push(Default::default())
 							})
 					)
 					

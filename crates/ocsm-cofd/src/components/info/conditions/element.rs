@@ -9,7 +9,7 @@ use freya::prelude::{Component, IntoElement};
 use freya::radio::use_radio;
 use freya::torin::size::Size;
 
-use crate::data::sheet::CofdSheet;
+use crate::data::CofdSheet;
 use super::input::CofdConditionInput;
 
 #[derive(Clone, PartialEq)]
@@ -49,7 +49,7 @@ impl Component for CofdConditionsElement
 							.width(Size::px(32.0))
 							.onPress({
 								let mut sheet = sheet.clone();
-								move |_| sheet.write().conditions.push(String::default())
+								move |_| sheet.write().conditions.push(Default::default())
 							})
 					)
 					

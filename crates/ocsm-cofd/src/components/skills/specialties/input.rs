@@ -13,8 +13,7 @@ use freya::torin::content::Content;
 use freya::torin::size::Size;
 use strum::IntoEnumIterator;
 
-use crate::data::sheet::CofdSheet;
-use crate::data::skills::CofdSkillNames;
+use crate::data::{CofdSheet, CofdSkillNames};
 
 #[derive(Clone, PartialEq)]
 pub struct CofdSpecialtyInput

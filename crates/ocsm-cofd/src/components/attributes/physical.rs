@@ -9,8 +9,7 @@ use freya::torin::content::Content;
 use freya::torin::size::Size;
 
 use crate::components::row::DotsRow;
-use crate::data::attributes::CofdAttributesPhysical;
-use crate::data::sheet::CofdSheet;
+use crate::data::{CofdAttributesPhysical, CofdSheet};
 
 #[derive(Clone, PartialEq)]
 pub struct CofdAttributesPhysicalElement;

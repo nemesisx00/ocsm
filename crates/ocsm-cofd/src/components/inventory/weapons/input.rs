@@ -11,8 +11,7 @@ use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 
-use crate::data::items::Weapon;
-use crate::data::sheet::CofdSheet;
+use crate::data::{CofdSheet, Weapon};
 
 #[derive(Clone, PartialEq)]
 pub struct CofdWeaponInput

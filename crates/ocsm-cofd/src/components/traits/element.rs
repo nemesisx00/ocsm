@@ -2,8 +2,9 @@ use freya::elements::extensions::TextStyleExt;
 use freya::elements::label::label;
 use freya::elements::rect::Rect;
 use freya::i18n::t;
-use freya::prelude::{Alignment, ChildrenExt, Component, ContainerSizeExt,
+use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
 	ContainerWithContentExt, Content, IntoElement, Size, TextAlign, rect};
+use freya::torin::alignment::Alignment;
 
 use crate::components::attributes::{CofdAttributesMentalElement,
 	CofdAttributesPhysicalElement, CofdAttributesSocialElement};
@@ -18,11 +19,12 @@ impl Component for CofdTraitsElement
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let attributes = self.generateAttributes();
-		let skills = self.generateSkills();
+		let attributes = generateAttributes();
+		let skills = generateSkills();
 		
 		return rect()
 			.content(Content::Flex)
+			.cross_align(Alignment::SpaceEvenly)
 			.spacing(10.0)
 			.vertical()
 			.width(Size::flex(1.0))
@@ -39,91 +41,91 @@ impl CofdTraitsElement
 	{
 		return Self {};
 	}
-	
-	fn generateAttributes(&self) -> Vec<Rect>
-	{
-		return vec![
-			rect()
-				.content(Content::Flex)
-				.horizontal()
-				.main_align(Alignment::Center)
-				.width(Size::flex(1.0))
-				
-				.child(
-					label()
-						.text(t!("cofd_traitsMental"))
-						.text_align(TextAlign::Center)
-						.width(Size::flex(1.0))
-				)
-				
-				.child(
-					label()
-						.text(t!("cofd_traitsPhysical"))
-						.text_align(TextAlign::Center)
-						.width(Size::flex(1.0))
-				)
-				
-				.child(
-					label()
-						.text(t!("cofd_traitsSocial"))
-						.text_align(TextAlign::Center)
-						.width(Size::flex(1.0))
-				),
+}
+
+fn generateAttributes() -> Vec<Rect>
+{
+	return vec![
+		rect()
+			.content(Content::Flex)
+			.horizontal()
+			.main_align(Alignment::SpaceBetween)
+			.width(Size::flex(1.0))
 			
-			rect()
-				.content(Content::Flex)
-				.horizontal()
-				.main_align(Alignment::Center)
-				.width(Size::flex(1.0))
-				
-				.child(CofdAttributesMentalElement::new())
-				.child(CofdAttributesPhysicalElement::new())
-				.child(CofdAttributesSocialElement::new())
-		];
-	}
-	
-	fn generateSkills(&self) -> Vec<Rect>
-	{
-		return vec![
-			rect()
-				.content(Content::Flex)
-				.horizontal()
-				.main_align(Alignment::Center)
-				.width(Size::flex(1.0))
-				
-				.child(
-					label()
-						.font_size(10.0)
-						.text(t!("cofd_traitsUnskilledMental"))
-						.text_align(TextAlign::Center)
-						.width(Size::flex(1.0))
-				)
-				
-				.child(
-					label()
-						.font_size(10.0)
-						.text(t!("cofd_traitsUnskilled"))
-						.text_align(TextAlign::Center)
-						.width(Size::flex(1.0))
-				)
-				
-				.child(
-					label()
-						.font_size(10.0)
-						.text(t!("cofd_traitsUnskilled"))
-						.text_align(TextAlign::Center)
-						.width(Size::flex(1.0))
-				),
+			.child(
+				label()
+					.text(t!("cofd_traitsMental"))
+					.text_align(TextAlign::Center)
+					.width(Size::flex(1.0))
+			)
 			
-			rect()
-				.content(Content::Flex)
-				.horizontal()
-				.main_align(Alignment::Center)
-				.width(Size::flex(1.0))
-				
-				.child(CofdSkillsMentalElement::new())
-				.child(CofdSkillsPhysicalElement::new())
-				.child(CofdSkillsSocialElement::new())
-		];
-	}
+			.child(
+				label()
+					.text(t!("cofd_traitsPhysical"))
+					.text_align(TextAlign::Center)
+					.width(Size::flex(1.0))
+			)
+			
+			.child(
+				label()
+					.text(t!("cofd_traitsSocial"))
+					.text_align(TextAlign::Center)
+					.width(Size::flex(1.0))
+			),
+		
+		rect()
+			.content(Content::Flex)
+			.horizontal()
+			.main_align(Alignment::SpaceEvenly)
+			.width(Size::flex(1.0))
+			
+			.child(CofdAttributesMentalElement::new())
+			.child(CofdAttributesPhysicalElement::new())
+			.child(CofdAttributesSocialElement::new())
+	];
+}
+
+fn generateSkills() -> Vec<Rect>
+{
+	return vec![
+		rect()
+			.content(Content::Flex)
+			.horizontal()
+			.main_align(Alignment::SpaceEvenly)
+			.width(Size::flex(1.0))
+			
+			.child(
+				label()
+					.font_size(10.0)
+					.text(t!("cofd_traitsUnskilledMental"))
+					.text_align(TextAlign::Center)
+					.width(Size::flex(1.0))
+			)
+			
+			.child(
+				label()
+					.font_size(10.0)
+					.text(t!("cofd_traitsUnskilled"))
+					.text_align(TextAlign::Center)
+					.width(Size::flex(1.0))
+			)
+			
+			.child(
+				label()
+					.font_size(10.0)
+					.text(t!("cofd_traitsUnskilled"))
+					.text_align(TextAlign::Center)
+					.width(Size::flex(1.0))
+			),
+		
+		rect()
+			.content(Content::Flex)
+			.horizontal()
+			.main_align(Alignment::SpaceEvenly)
+			.width(Size::flex(1.0))
+			
+			.child(CofdSkillsMentalElement::new())
+			.child(CofdSkillsPhysicalElement::new())
+			.child(CofdSkillsSocialElement::new())
+	];
 }

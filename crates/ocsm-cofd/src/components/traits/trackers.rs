@@ -11,7 +11,7 @@ use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::size::Size;
 
-use crate::data::sheet::CofdSheet;
+use crate::data::CofdSheet;
 
 #[derive(Clone, PartialEq)]
 pub struct CofdTrackersElement;

@@ -1,5 +1,13 @@
-pub mod attributes;
-pub mod items;
-pub mod merit;
-pub mod sheet;
-pub mod skills;
+mod attributes;
+mod items;
+mod merit;
+mod sheet;
+mod skills;
+
+pub use attributes::{CofdAttributes, CofdAttributesMental, CofdAttributeNames,
+	CofdAttributesPhysical, CofdAttributesSocial};
+pub use items::{Equipment, Weapon};
+pub use merit::Merit;
+pub use sheet::CofdSheet;
+pub use skills::{CofdSkills, CofdSkillsMental, CofdSkillNames,
+	CofdSkillsPhysical, CofdSkillsSocial, Specialty};

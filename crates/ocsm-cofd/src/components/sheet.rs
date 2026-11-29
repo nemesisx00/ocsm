@@ -43,8 +43,8 @@ impl Component for CofdSheetElement
 		
 		return rect()
 			.content(Content::Flex)
+			.expanded()
 			.vertical()
-			.main_align(Alignment::Center)
 			.spacing(10.0)
 			
 			.child(

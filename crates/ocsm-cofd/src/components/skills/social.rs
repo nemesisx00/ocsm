@@ -6,8 +6,7 @@ use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
 use freya::radio::use_radio;
 
 use crate::components::row::DotsRow;
-use crate::data::sheet::CofdSheet;
-use crate::data::skills::CofdSkillsSocial;
+use crate::data::{CofdSheet, CofdSkillsSocial};
 
 #[derive(Clone, PartialEq)]
 pub struct CofdSkillsSocialElement;

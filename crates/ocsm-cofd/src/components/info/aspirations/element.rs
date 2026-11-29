@@ -10,7 +10,7 @@ use freya::radio::use_radio;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 
-use crate::data::sheet::CofdSheet;
+use crate::data::CofdSheet;
 use super::input::CofdAspirationInput;
 
 #[derive(Clone, PartialEq)]
@@ -45,7 +45,7 @@ impl Component for CofdAspirationsElement
 							.width(Size::px(32.0))
 							.onPress({
 								let mut sheet = sheet.clone();
-								move |_| sheet.write().aspirations.push(String::default())
+								move |_| sheet.write().aspirations.push(Default::default())
 							})
 					)
 					
