@@ -8,4 +8,5 @@ mod skills;
 mod sheet;
 mod traits;
 
+pub use row::DotsRow;
 pub use sheet::CofdSheetElement;

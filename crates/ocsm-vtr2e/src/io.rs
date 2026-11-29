@@ -49,7 +49,7 @@ pub fn saveVtr2eSheet(
 	let sheet = vtr2eSheet.into().read().clone();
 	
 	match saveSheetToFile::<Vtr2eSheet>(
-		SaveFile::<Vtr2eSheet>::new(GameSystem::Cofd, sheet),
+		SaveFile::<Vtr2eSheet>::new(GameSystem::Vtr2e, sheet),
 		chosenPath.clone()
 	)
 	{

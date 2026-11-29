@@ -13,6 +13,7 @@ pub struct Vtr2eSheet
 {
 	pub age: u64,
 	pub apparentAge: u64,
+	pub armor: String,
 	pub attributes: CofdAttributes,
 	pub banes: Vec<String>,
 	pub beats: u64,
@@ -50,6 +51,7 @@ impl Default for Vtr2eSheet
 		{
 			age: Default::default(),
 			apparentAge: Default::default(),
+			armor: Default::default(),
 			attributes: Default::default(),
 			banes: Default::default(),
 			beats: Default::default(),
@@ -83,6 +85,42 @@ impl RadioChannel<Vtr2eSheet> for GameSystem {}
 
 impl Vtr2eSheet
 {
+	
+	pub fn calculateDefense(&self) -> u64
+	{
+		return self.skills.athletics
+			+ match self.attributes.dexterity > self.attributes.wits
+			{
+				true => self.attributes.wits,
+				false => self.attributes.dexterity,
+			};
+			//+ self.disciplines.celerity
+	}
+	
+	pub fn calculateInitiativeMod(&self) -> u64
+	{
+		return self.attributes.dexterity + self.attributes.composure;
+	}
+	
+	pub fn calculateMaxHealth(&self) -> u64
+	{
+		return self.size
+			+ self.attributes.stamina;
+			//+ self.disciplines.resilience;
+	}
+	
+	pub fn calculateMaxWillpower(&self) -> u64
+	{
+		return self.attributes.resolve + self.attributes.composure;
+	}
+	
+	pub fn calculateSpeed(&self) -> u64
+	{
+		return self.attributes.strength
+			+ self.attributes.dexterity
+			+ self.size;
+	}
+	
 	pub fn validFeedingTargets(&self) -> FeedingTarget
 	{
 		return match self.bloodPotency

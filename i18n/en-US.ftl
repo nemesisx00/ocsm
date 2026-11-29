@@ -153,7 +153,39 @@ ctl2e_systemLabel = Changeling: The Lost
 mta2e_systemLabel = Mage: The Awakening
 
 # ----- Vampire: The Requiem 2nd Edition -----
-vtr2e_systemLabel = Vampire: The Requiem
+vtr2e_systemLabel = Vampire: The Requiem 2e
+
+# Vtr2eDetailsElement
+vtr2e_detailsBloodline = Bloodline
+vtr2e_detailsCharacterName = Name
+vtr2e_detailsChronicle = Chronicle
+vtr2e_detailsClan = Clan
+vtr2e_detailsConcept = Concept
+vtr2e_detailsCovenant = Covenant
+vtr2e_detailsDirge = Dirge
+vtr2e_detailsMask = Mask
+vtr2e_detailsPlayerName = Player
+
+# Vtr2eDerivedTraitsElement
+vtr2e_traitsArmor = Armor
+vtr2e_traitsDefense = Defense
+vtr2e_traitsExperience = Experience
+vtr2e_traitsInitiative = Initiative Mod
+vtr2e_traitsSize = Size
+vtr2e_traitsSpeed = Speed
+
+# CofdTrackersElement
+vtr2e_bloodPotency = Blood Potency
+vtr2e_health = Health
+vtr2e_humanity = Humanity
+vtr2e_vitae = Vitae
+vtr2e_willpower = Willpower
+
+# Vtr2eSheetElement
+vtr2e_tabDetails = Details
+vtr2e_tabAspirations = Aspirations
+vtr2e_tabMerits = Merits & Specialties
+vtr2e_tabInventory = Inventory
 
 # ----- Werewolf: The Forsaken 2nd Edition -----
 wtf2e_systemLabel = Werewolf: The Forsaken
