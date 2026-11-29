@@ -36,7 +36,11 @@ impl Component for OcsmMenu
 		
 		return rect()
 			.cursor(CursorIcon::Pointer)
-			.position(Position::new_absolute())
+			.position(
+				Position::new_global()
+					.top(15.0)
+					.left(15.0)
+			)
 			.vertical()
 			
 			.child(
