@@ -10,7 +10,7 @@ use freya::radio::Radio;
 use serde_json::Value;
 use tracing::{error, info};
 
-use crate::data::sheet::CofdSheet;
+use crate::data::CofdSheet;
 
 pub fn loadCofdSheet(
 	json: String,
@@ -20,14 +20,17 @@ pub fn loadCofdSheet(
 ) -> Result<()>
 {
 	let mut appState = appState.into();
+	let chosenPath = chosenPath.into();
 	let mut cofdSheet = cofdSheet.into();
 	
 	let value: Value = serde_json::from_str(&json)?;
 	let sheet = serde_json::from_value(value[SaveFileKey::Sheet.as_ref()].clone())?;
 	
 	cofdSheet.set(sheet);
-	appState.write().currentSavePath = Some(chosenPath.into());
+	appState.write().currentSavePath = Some(chosenPath.clone());
 	appState.write().activate(GameSystem::Cofd);
+	appState.write().addRecentEntry(chosenPath, GameSystem::Cofd);
+	saveAppState(appState.clone());
 	
 	return Ok(());
 }
@@ -44,12 +47,14 @@ pub fn saveCofdSheet(
 	
 	info!("Saving Chronicles of Darkness sheet");
 	let sheet = cofdSheet.into().read().clone();
+	
 	match saveSheetToFile::<CofdSheet>(
 		SaveFile::<CofdSheet>::new(GameSystem::Cofd, sheet),
 		chosenPath.clone()
 	)
 	{
 		Err(e) => error!("Failed to save sheet: {:?}", e),
+		
 		Ok(_) => {
 			info!("Succeeded in saving sheet");
 			appState.write().addRecentEntry(chosenPath.clone(), GameSystem::Cofd);

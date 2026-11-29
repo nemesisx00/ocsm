@@ -1,5 +1,5 @@
 use cofd::components::CofdSheetElement;
-use cofd::data::sheet::CofdSheet;
+use cofd::data::CofdSheet;
 use cofd::io::{loadCofdSheet, saveCofdSheet};
 use data::config::{AppConfig, AppConfigFileName};
 use data::constants::{BackgroundColor, BorderColor, ButtonBackgroundColor,
@@ -17,6 +17,9 @@ use freya::prelude::{App, ButtonLayoutThemePreference, ChildrenExt, ColorsSheet,
 	use_hook, use_init_theme, use_side_effect};
 use freya::radio::{Radio, use_init_radio_station, use_radio};
 use tracing::{error, info, warn};
+use vtr2e::components::Vtr2eSheetElement;
+use vtr2e::data::Vtr2eSheet;
+use vtr2e::io::{loadVtr2eSheet, saveVtr2eSheet};
 
 use super::{ConfigElement, HomeElement, NewSheetElement};
 
@@ -65,9 +68,12 @@ impl App for OcsmApp
 		});
 		
 		use_init_radio_station::<CofdSheet, GameSystem>(Default::default);
+		use_init_radio_station::<Vtr2eSheet, GameSystem>(Default::default);
 		
 		let appState = use_radio::<AppState, DataChannel>(DataChannel::AppState);
+		
 		let cofdSheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		let vtr2eSheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
 		
 		use_hook(|| saveAppState(appState.clone()));
 		
@@ -78,6 +84,7 @@ impl App for OcsmApp
 			{
 				GameSystem::None => NewSheetElement::new().into_element(),
 				GameSystem::Cofd => CofdSheetElement::new().into_element(),
+				GameSystem::Vtr2e => Vtr2eSheetElement::new().into_element(),
 			}
 
 			ActiveContent::Config => ConfigElement::new().into_element(),
@@ -92,8 +99,8 @@ impl App for OcsmApp
 				clearActiveSheetData(appState.clone(), cofdSheet.clone());
 			}
 			
-			handleSaveRequest(appState.clone(), cofdSheet.clone());
-			handleLoadRequest(appState.clone(), cofdSheet.clone());
+			handleSaveRequest(appState.clone(), cofdSheet.clone(), vtr2eSheet.clone());
+			handleLoadRequest(appState.clone(), cofdSheet.clone(), vtr2eSheet.clone());
 		});
 		
 		return rect()
@@ -125,6 +132,7 @@ fn clearActiveSheetData(
 fn handleLoadRequest(
 	appState: impl Into<Radio<AppState, DataChannel>>,
 	cofdSheet: impl Into<Radio<CofdSheet, GameSystem>>,
+	vtr2eSheet: impl Into<Radio<Vtr2eSheet, GameSystem>>,
 )
 {
 	let mut appState = appState.into();
@@ -151,11 +159,13 @@ fn handleLoadRequest(
 						GameSystem::Cofd => match loadCofdSheet(json, chosenPath.clone(), appState.clone(), cofdSheet.into())
 						{
 							Err(e) => error!("Failed parsing Cofd sheet: {:?}", e),
-							Ok(_) => {
-								info!("Successfully loaded sheet");
-								appState.write().addRecentEntry(chosenPath, GameSystem::Cofd);
-								saveAppState(appState.clone());
-							},
+							Ok(_) => info!("Successfully loaded sheet"),
+						}
+						
+						GameSystem::Vtr2e => match loadVtr2eSheet(json, chosenPath.clone(), appState.clone(), vtr2eSheet.into())
+						{
+							Err(e) => error!("Failed parsing Cofd sheet: {:?}", e),
+							Ok(_) => info!("Successfully loaded sheet"),
 						}
 						
 						_ => warn!("Invalid game system value: {:?}", gameSystem),
@@ -173,6 +183,7 @@ fn handleLoadRequest(
 fn handleSaveRequest(
 	appState: impl Into<Radio<AppState, DataChannel>>,
 	cofdSheet: impl Into<Radio<CofdSheet, GameSystem>>,
+	vtr2eSheet: impl Into<Radio<Vtr2eSheet, GameSystem>>,
 )
 {
 	let mut appState = appState.into();
@@ -196,6 +207,7 @@ fn handleSaveRequest(
 					ActiveContent::Game(system) => match system
 					{
 						GameSystem::Cofd => saveCofdSheet(appState, cofdSheet, chosenPath),
+						GameSystem::Vtr2e => saveVtr2eSheet(appState, vtr2eSheet, chosenPath),
 						_ => {}
 					}
 					

@@ -6,10 +6,10 @@ use freya::components::{Button, ButtonLayoutThemePartialExt};
 use freya::elements::extensions::{ChildrenExt, ContainerPositionExt,
 	ContainerSizeExt, ContainerWithContentExt, TextStyleExt};
 use freya::elements::label::label;
-use freya::elements::rect::{Rect, rect};
+use freya::elements::rect::rect;
 use freya::i18n::t;
-use freya::prelude::{Component, Element, FontWeight, IntoElement,
-	IntoWritableSetter, TextAlign, WritableSetter, use_side_effect, use_state};
+use freya::prelude::{Component, Element, FontWeight, IntoElement, TextAlign,
+	WritableSetter, use_side_effect, use_state};
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
@@ -27,7 +27,8 @@ impl Component for NewSheetElement
 		
 		let buttonPressed = use_state(|| None);
 		
-		let rows = self.generateRows(buttonPressed.into_writable_setter());
+		let mut buttons = vec![];
+		generateButtonsCofd(&mut buttons, buttonPressed.clone());
 		
 		use_side_effect(move || if let Some(game) = buttonPressed()
 		{
@@ -56,8 +57,16 @@ impl Component for NewSheetElement
 							.width(Size::flex(1.0))
 					)
 			)
-			
-			.children(rows)
+
+			.child(
+				rect()
+					.content(Content::wrap_spacing(10.0))
+					.expanded()
+					.horizontal()
+					.spacing(10.0)
+					
+					.children(buttons)
+			)
 			
 			.child(
 				OcsmMenu::new()
@@ -73,84 +82,48 @@ impl NewSheetElement
 	{
 		return Self {};
 	}
+}
+
+fn generateButton(
+	label: impl Into<String>,
+	game: Option<GameSystem>,
+	content: WritableSetter<Option<GameSystem>>,
+	enabled: impl Into<bool>
+) -> Button
+{
+	return Button::new()
+		.enabled(enabled)
+		.cursor(Some(CursorIcon::Pointer))
+		.child(label.into())
+		.on_press({
+			let mut content = content;
+			move |_| content.set(game)
+		})
+		.width(Size::percent(24.0));
+}
+
+fn generateButtonsCofd(
+	list: &mut Vec<Element>,
+	content: impl Into<WritableSetter<Option<GameSystem>>>
+)
+{
+	let content = content.into();
 	
-	fn generateButton(&self,
-		label: impl Into<String>,
-		game: Option<GameSystem>,
-		content: WritableSetter<Option<GameSystem>>,
-		enabled: impl Into<bool>
-	) -> Button
-	{
-		return Button::new()
-			.enabled(enabled)
-			.cursor(Some(CursorIcon::Pointer))
-			.child(label.into())
-			.on_press({
-				let mut content = content;
-				move |_| content.set(game)
-			})
-			.width(Size::flex(1.0));
-	}
+	let splats = vec![
+		(t!("cofd_systemLabel"), Some(GameSystem::Cofd)),
+		(t!("ctl2e_systemLabel"), None),
+		(t!("mta2e_systemLabel"), None),
+		(t!("vtr2e_systemLabel"), Some(GameSystem::Vtr2e)),
+		(t!("wtf2e_systemLabel"), None),
+	];
 	
-	fn generateButtonsCofd(&self,
-		list: &mut Vec<Element>,
-		content: WritableSetter<Option<GameSystem>>
-	)
+	for (label, game) in splats
 	{
-		let splats = vec![
-			(t!("cofd_systemLabel"), Some(GameSystem::Cofd)),
-			(t!("ctl2e_systemLabel"), None),
-			(t!("mta2e_systemLabel"), None),
-			(t!("vtr2e_systemLabel"), None),
-			(t!("wtf2e_systemLabel"), None),
-		];
-		
-		for (label, game) in splats
-		{
-			list.push(self.generateButton(
-				label,
-				game,
-				content.clone(),
-				game.is_some()
-			).into_element());
-		}
-	}
-	
-	fn generateRows(&self, content: WritableSetter<Option<GameSystem>>) -> Vec<Rect>
-	{
-		let mut buttons = vec![];
-		self.generateButtonsCofd(&mut buttons, content);
-		
-		let fill = buttons.len() % 4;
-		if fill > 0
-		{
-			for _ in 0..4-fill
-			{
-				buttons.push(rect().width(Size::flex(1.0)).into_element());
-			}
-		}
-		
-		let mut rows = vec![];
-		let mut row = rect()
-			.content(Content::Flex)
-			.horizontal()
-			.spacing(10.0);
-		
-		for (i, button) in buttons.iter().enumerate()
-		{
-			if i > 0 && i % 4 == 0
-			{
-				rows.push(row.clone());
-				row = rect()
-					.content(Content::Flex)
-					.horizontal()
-					.spacing(10.0);
-			}
-			
-			row = row.child(button.clone());
-		}
-		rows.push(row.clone());
-		
-		return rows;
+		list.push(generateButton(
+			label,
+			game,
+			content.clone(),
+			game.is_some()
+		).into_element());
 	}
 }
