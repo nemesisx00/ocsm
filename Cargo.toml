@@ -15,6 +15,7 @@ desktop_entry = "ocsm.desktop"
 cofd = { workspace = true }
 components = { workspace = true }
 data = { workspace = true }
+vtr2e = { workspace = true }
 
 anyhow = { workspace = true }
 bytes = { workspace = true }
@@ -42,12 +43,14 @@ members = [
 	"crates/ocsm-cofd",
 	"crates/ocsm-components",
 	"crates/ocsm-data",
+	"crates/ocsm-vtr2e",
 ]
 
 [workspace.dependencies]
 cofd = { package="ocsm-cofd", path = "crates/ocsm-cofd", version = "0.1.0" }
 components = { package="ocsm-components", path = "crates/ocsm-components", version = "0.1.0" }
 data = { package="ocsm-data", path = "crates/ocsm-data", version = "0.1.0" }
+vtr2e = { package="ocsm-vtr2e", path = "crates/ocsm-vtr2e", version = "0.1.0" }
 
 anyhow = "1"
 bytes = "1"

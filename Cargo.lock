@@ -3084,6 +3084,7 @@ dependencies = [
  "ocsm-cofd",
  "ocsm-components",
  "ocsm-data",
+ "ocsm-vtr2e",
  "rfd 0.18.0",
  "serde",
  "serde_json",
@@ -3149,6 +3150,29 @@ dependencies = [
  "itertools 0.15.0",
  "jiff 1.0.3",
  "rfd 0.18.0",
+ "serde",
+ "serde_json",
+ "serde_with",
+ "strum",
+ "strum_macros",
+ "tracing",
+ "warnings",
+]
+
+[[package]]
+name = "ocsm-vtr2e"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "directories",
+ "freya",
+ "itertools 0.14.0",
+ "jiff 1.0.3",
+ "ocsm-cofd",
+ "ocsm-components",
+ "ocsm-data",
+ "rfd 0.17.2",
  "serde",
  "serde_json",
  "serde_with",
