@@ -96,7 +96,7 @@ impl App for OcsmApp
 			if appState.read().activeContent == ActiveContent::Home
 				|| appState.read().activeContent == ActiveContent::Game(GameSystem::None)
 			{
-				clearActiveSheetData(appState.clone(), cofdSheet.clone());
+				clearActiveSheetData(appState.clone(), cofdSheet.clone(), vtr2eSheet.clone());
 			}
 			
 			handleSaveRequest(appState.clone(), cofdSheet.clone(), vtr2eSheet.clone());
@@ -119,13 +119,16 @@ impl App for OcsmApp
 fn clearActiveSheetData(
 	appState: impl Into<Radio<AppState, DataChannel>>,
 	cofdSheet: impl Into<Radio<CofdSheet, GameSystem>>,
+	vtr2eSheet: impl Into<Radio<Vtr2eSheet, GameSystem>>,
 )
 {
 	let mut appState = appState.into();
 	let mut cofdSheet = cofdSheet.into();
+	let mut vtr2eSheet = vtr2eSheet.into();
 	
 	appState.write_silently().currentSavePath = None;
 	cofdSheet.set_if_modified(Default::default());
+	vtr2eSheet.set_if_modified(Default::default());
 }
 
 /// Load sheet data from file if a load has been requested (`appState.read().loadRequested == true`).
@@ -164,7 +167,7 @@ fn handleLoadRequest(
 						
 						GameSystem::Vtr2e => match loadVtr2eSheet(json, chosenPath.clone(), appState.clone(), vtr2eSheet.into())
 						{
-							Err(e) => error!("Failed parsing Cofd sheet: {:?}", e),
+							Err(e) => error!("Failed parsing Vtr2e sheet: {:?}", e),
 							Ok(_) => info!("Successfully loaded sheet"),
 						}
 						

@@ -17,6 +17,7 @@ impl GameSystem
 		return match self
 		{
 			GameSystem::Cofd => t!("cofd_systemLabel"),
+			GameSystem::Vtr2e => t!("vtr2e_systemLabel"),
 			
 			_ => String::default(),
 		};

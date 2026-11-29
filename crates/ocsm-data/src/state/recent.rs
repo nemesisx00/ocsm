@@ -18,7 +18,8 @@ impl PartialOrd for RecentSheetEntry
 {
 	fn partial_cmp(&self, other: &Self) -> Option<Ordering>
 	{
-		return self.timestamp.partial_cmp(&other.timestamp);
+		// Reverse chronological order
+		return other.timestamp.partial_cmp(&self.timestamp);
 	}
 }
 

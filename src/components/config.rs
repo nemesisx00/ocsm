@@ -2,7 +2,7 @@ use components::burger::OcsmMenu;
 use components::input::NumericInput;
 use data::config::{AppConfig, AppConfigFileName};
 use data::enums::DataChannel;
-use data::io::{saveAppState, saveToAppConfig};
+use data::io::saveToAppConfig;
 use data::state::AppState;
 use freya::elements::extensions::{ChildrenExt, ContainerPositionExt, ContainerSizeExt, ContainerWithContentExt, TextStyleExt};
 use freya::elements::label::label;
@@ -36,8 +36,7 @@ impl Component for ConfigElement
 		
 		use_side_effect(move || {
 			appState.write().maxRecentSheets = appConfig.read().maxRecentSheets;
-			appState.write().truncateRecentSheets();
-			saveAppState(appState.clone());
+			// Don't truncate here, as this runs on every keystroke, so setting to 10 will likely first briefly set it to 1
 		});
 		
 		return rect()

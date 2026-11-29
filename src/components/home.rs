@@ -4,6 +4,7 @@ use components::burger::OcsmMenu;
 use data::constants::{BorderColor, DateTimeFormat_12, DateTimeFormat_24};
 use data::enums::{ActiveContent, DataChannel};
 use data::game::GameSystem;
+use data::io::saveAppState;
 use data::state::{AppState, RecentSheetEntry};
 use freya::components::Button;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
@@ -11,14 +12,13 @@ use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 use freya::elements::label::label;
 use freya::elements::rect::{Rect, rect};
 use freya::i18n::t;
-use freya::prelude::{Border, BorderAlignment, Component, FontWeight,
-	IntoElement, IntoWritableSetter, TextAlign, WritableSetter, use_side_effect,
-	use_state};
+use freya::prelude::{Border, BorderAlignment, Component, FontWeight, IntoElement, IntoWritableSetter, TextAlign, WritableSetter, use_hook, use_side_effect, use_state};
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
+use itertools::Itertools;
 use jiff::tz::TimeZone;
 
 #[derive(Clone, PartialEq)]
@@ -29,14 +29,19 @@ impl Component for HomeElement
 	fn render(&self) -> impl IntoElement
 	{
 		let mut appState = use_radio::<AppState, DataChannel>(DataChannel::AppState);
-
+		
 		let entryClicked = use_state(|| None);
 		
 		let entriesElement = self.renderRecentEntries(
 			appState.read().recentSheets.clone(),
 			entryClicked.into_writable_setter()
 		);
-
+		
+		use_hook(|| {
+			appState.write().truncateRecentSheets();
+			saveAppState(appState.clone());
+		});
+		
 		use_side_effect(move || {
 			if let Some(entry) = entryClicked.read().clone()
 			{
@@ -154,6 +159,7 @@ impl HomeElement
 		}
 		
 		let entries = entries.iter()
+			.sorted_by_key(|e| e.0)
 			.map(|(game, list)| self.generateRecentEntryListElement(game, list, clickedEntry.clone()));
 		
 		return rect()
@@ -208,7 +214,7 @@ impl HomeElement
 			.to_str()
 			.unwrap()
 			.to_string();
-
+		
 		let dateTime = entry.timestamp.with_time_zone(TimeZone::system());
 		let _timestamp24 = dateTime.strftime(DateTimeFormat_24).to_string();
 		let timestamp = dateTime.strftime(DateTimeFormat_12).to_string();

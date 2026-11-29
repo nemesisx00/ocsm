@@ -86,10 +86,10 @@ impl AppState
 		}
 		else
 		{
+			self.recentSheets.sort();
+			
 			while self.recentSheets.len() >= self.maxRecentSheets
 			{
-				self.recentSheets.sort();
-				self.recentSheets.reverse();
 				_ = self.recentSheets.pop();
 			}
 			
@@ -97,13 +97,11 @@ impl AppState
 		}
 		
 		self.recentSheets.sort();
-		self.recentSheets.reverse();
 	}
 
 	pub fn truncateRecentSheets(&mut self)
 	{
 		self.recentSheets.sort();
-		self.recentSheets.reverse();
 		
 		while self.recentSheets.len() > self.maxRecentSheets
 		{
