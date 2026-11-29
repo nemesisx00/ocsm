@@ -59,6 +59,8 @@ impl Component for CofdTrackersElement
 							.buttonsPerRow(buttonsPerRow)
 							.mode(StatefulMode::BoxThree)
 							.maximumValue(healthMax())
+							.rowMainAlign(Alignment::Center)
+							.spacer(true)
 					)
 			)
 			
@@ -76,6 +78,8 @@ impl Component for CofdTrackersElement
 							.buttonsPerRow(buttonsPerRow)
 							.mode(StatefulMode::BoxOne)
 							.maximumValue(willpowerMax())
+							.rowMainAlign(Alignment::Center)
+							.spacer(true)
 					)
 			)
 			
