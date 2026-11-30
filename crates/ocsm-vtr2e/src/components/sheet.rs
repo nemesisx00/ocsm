@@ -13,6 +13,8 @@ use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
 
 use crate::components::details::Vtr2eDetailsElement;
+use crate::components::info::{Vtr2eAspirationsElement, Vtr2eBanesElement,
+	Vtr2eConditionsElement};
 use crate::components::traits::{Vtr2eDerivedTraitsElement, Vtr2eTraitsElement};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -117,9 +119,10 @@ impl Component for Vtr2eSheetElement
 									.vertical()
 									.spacing(15.0)
 									.width(Size::flex(1.0))
-											
-										//	.child(CofdAspirationsElement::new())
-										//	.child(CofdConditionsElement::new())
+									
+									.child(Vtr2eAspirationsElement::new())
+									.child(Vtr2eBanesElement::new())
+									.child(Vtr2eConditionsElement::new())
 							))
 							
 							.maybe_child((TabNames::Merits == currentTab()).then(||

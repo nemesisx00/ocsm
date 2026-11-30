@@ -155,6 +155,9 @@ mta2e_systemLabel = Mage: The Awakening
 # ----- Vampire: The Requiem 2nd Edition -----
 vtr2e_systemLabel = Vampire: The Requiem 2e
 
+# Vtr2eBanesElement
+vtr2e_banesLabel = Banes
+
 # Vtr2eDetailsElement
 vtr2e_detailsBloodline = Bloodline
 vtr2e_detailsCharacterName = Name
