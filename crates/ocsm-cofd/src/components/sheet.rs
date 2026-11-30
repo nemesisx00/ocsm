@@ -75,7 +75,6 @@ impl Component for CofdSheetElement
 					.content(Content::Flex)
 					.horizontal()
 					.main_align(Alignment::SpaceEvenly)
-					.spacing(5.0)
 					.width(Size::flex(1.0))
 					
 					.child(
