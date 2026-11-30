@@ -1,12 +1,13 @@
 use components::burger::OcsmMenu;
+use data::constants::BorderColor;
 use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
 use freya::elements::extensions::{ChildrenExt, ContainerConstraintsExt,
-	ContainerSizeExt, ContainerWithContentExt, TextStyleExt};
+	ContainerSizeExt, ContainerWithContentExt, DecorationExt, TextStyleExt};
 use freya::elements::label::label;
 use freya::elements::rect::rect;
 use freya::i18n::t;
-use freya::prelude::{Component, FontWeight, IntoElement, TextAlign,
-	WritableUtils, use_state};
+use freya::prelude::{Border, BorderAlignment, Component, FontWeight,
+	IntoElement, TextAlign, WritableUtils, use_state};
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
@@ -61,6 +62,17 @@ impl Component for Vtr2eSheetElement
 							)
 							
 							.child(Vtr2eTraitsElement::new())
+							
+							.child(
+								rect()
+									.border(Some(Border::new()
+										.alignment(BorderAlignment::Center)
+										.fill(BorderColor)
+										.width(0.25)
+									))
+									.height(Size::px(1.0))
+									.width(Size::flex(1.0))
+							)
 				
 							.child(
 								rect()
