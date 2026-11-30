@@ -31,8 +31,9 @@ impl Component for CofdConditionInput
 		
 		use_side_effect({
 			let index = self.index;
-			move || {
-				sheet.write().conditions[index] = value.read().clone();
+			move || if let Some(condition) = sheet.write().conditions.get_mut(index)
+			{
+				*condition = value.read().clone();
 			}
 		});
 		

@@ -33,8 +33,9 @@ impl Component for CofdAspirationInput
 		
 		use_side_effect({
 			let index = self.index;
-			move || {
-				sheet.write().aspirations[index] = value.read().clone();
+			move || if let Some(aspiration) = sheet.write().aspirations.get_mut(index)
+			{
+				*aspiration = value.read().clone();
 			}
 		});
 		
