@@ -5,6 +5,9 @@ use data::stateful::StatefulValue;
 use data::traits::CharacterSheet;
 use freya::radio::RadioChannel;
 use serde::{Deserialize, Serialize};
+use strum::IntoEnumIterator;
+
+use crate::data::{Vtr2eDiscipline, discipline::Vtr2eDisciplineNames};
 
 use super::FeedingTarget;
 
@@ -26,6 +29,7 @@ pub struct Vtr2eSheet
 	pub conditions: Vec<String>,
 	pub covenant: String,
 	pub dirge: String,
+	pub disciplines: Vec<Vtr2eDiscipline>,
 	pub equipment: Vec<Equipment>,
 	pub experience: u64,
 	pub mask: String,
@@ -65,6 +69,7 @@ impl Default for Vtr2eSheet
 			conditions: Default::default(),
 			covenant: Default::default(),
 			dirge: Default::default(),
+			disciplines: Default::default(),
 			equipment: Default::default(),
 			experience: Default::default(),
 			health: Default::default(),
@@ -87,7 +92,6 @@ impl RadioChannel<Vtr2eSheet> for GameSystem {}
 
 impl Vtr2eSheet
 {
-	
 	pub fn calculateDefense(&self) -> u64
 	{
 		return self.skills.athletics
@@ -95,8 +99,11 @@ impl Vtr2eSheet
 			{
 				true => self.attributes.wits,
 				false => self.attributes.dexterity,
-			};
-			//+ self.disciplines.celerity
+			}
+			+ self.disciplines.iter()
+				.find(|d| d.name == Vtr2eDisciplineNames::Celerity)
+				.map(|d| d.value)
+				.unwrap_or_default();
 	}
 	
 	pub fn calculateInitiativeMod(&self) -> u64
@@ -107,8 +114,11 @@ impl Vtr2eSheet
 	pub fn calculateMaxHealth(&self) -> u64
 	{
 		return self.size
-			+ self.attributes.stamina;
-			//+ self.disciplines.resilience;
+			+ self.attributes.stamina
+			+ self.disciplines.iter()
+				.find(|d| d.name == Vtr2eDisciplineNames::Resilience)
+				.map(|d| d.value)
+				.unwrap_or_default();
 	}
 	
 	pub fn calculateMaxWillpower(&self) -> u64
@@ -181,5 +191,32 @@ impl Vtr2eSheet
 			9 => 9,
 			_ => 10,
 		};
+	}
+
+	pub fn deduplicateDisciplines(&mut self)
+	{
+		let mut disciplines = vec![];
+		
+		// Only keep one instance for each "official" discipline
+		for name in Vtr2eDisciplineNames::iter()
+			.filter(|dn| dn != &Vtr2eDisciplineNames::Custom)
+		{
+			if let Some(d) = self.disciplines.iter()
+				.find(|d| d.name == name)
+				.cloned()
+			{
+				disciplines.push(d);
+			}
+		}
+		
+		// Keep all the custom disciplines
+		for d in self.disciplines.iter()
+			.filter(|d| d.name == Vtr2eDisciplineNames::Custom)
+			.cloned()
+		{
+			disciplines.push(d);
+		}
+		
+		self.disciplines = disciplines;
 	}
 }

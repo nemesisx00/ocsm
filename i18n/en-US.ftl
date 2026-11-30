@@ -169,6 +169,9 @@ vtr2e_detailsDirge = Dirge
 vtr2e_detailsMask = Mask
 vtr2e_detailsPlayerName = Player
 
+# Vtr2eDisciplinesElement
+vtr2e_disciplinesLabel = Disciplines
+
 # Vtr2eDerivedTraitsElement
 vtr2e_traitsArmor = Armor
 vtr2e_traitsDefense = Defense
@@ -186,6 +189,7 @@ vtr2e_willpower = Willpower
 
 # Vtr2eSheetElement
 vtr2e_tabDetails = Details
+vtr2e_tabDisciplines = Disciplines
 vtr2e_tabAspirations = Aspirations
 vtr2e_tabMerits = Merits & Specialties
 vtr2e_tabInventory = Inventory

@@ -46,7 +46,8 @@ pub fn saveVtr2eSheet(
 	let chosenPath = chosenPath.into();
 	
 	info!("Saving Vampire: the Requiem 2nd Edition sheet");
-	let sheet = vtr2eSheet.into().read().clone();
+	let mut sheet = vtr2eSheet.into().read().clone();
+	sheet.deduplicateDisciplines();
 	
 	match saveSheetToFile::<Vtr2eSheet>(
 		SaveFile::<Vtr2eSheet>::new(GameSystem::Vtr2e, sheet),

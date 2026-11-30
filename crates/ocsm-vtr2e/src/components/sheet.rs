@@ -14,6 +14,7 @@ use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
 
 use crate::components::details::Vtr2eDetailsElement;
+use crate::components::disciplines::element::Vtr2eDisciplinesElement;
 use crate::components::info::{Vtr2eAspirationsElement, Vtr2eBanesElement,
 	Vtr2eConditionsElement};
 use crate::components::traits::{Vtr2eDerivedTraitsElement, Vtr2eTraitsElement};
@@ -24,6 +25,7 @@ enum TabNames
 	Aspirations,
 	#[default]
 	Details,
+	Disciplines,
 	Inventory,
 	Merits,
 }
@@ -100,6 +102,14 @@ impl Component for Vtr2eSheetElement
 									.child(
 										Button::new()
 											.cursor(CursorIcon::Pointer)
+											.on_press(move |_| currentTab.set(TabNames::Disciplines))
+											.width(tabButtonWidth.clone())
+											.child(t!("vtr2e_tabDisciplines"))
+									)
+									
+									.child(
+										Button::new()
+											.cursor(CursorIcon::Pointer)
 											.on_press(move |_| currentTab.set(TabNames::Merits))
 											.width(tabButtonWidth.clone())
 											.child(t!("vtr2e_tabMerits"))
@@ -135,6 +145,16 @@ impl Component for Vtr2eSheetElement
 									.child(Vtr2eAspirationsElement::new())
 									.child(Vtr2eBanesElement::new())
 									.child(Vtr2eConditionsElement::new())
+							))
+
+							.maybe_child((TabNames::Disciplines == currentTab()).then(||
+								rect()
+									.content(Content::Flex)
+									.vertical()
+									.spacing(15.0)
+									.width(Size::flex(1.0))
+									
+									.child(Vtr2eDisciplinesElement::new())
 							))
 							
 							.maybe_child((TabNames::Merits == currentTab()).then(||
