@@ -48,24 +48,29 @@ impl Component for Vtr2eTrackersElement
 		let fixedMax = 10u64;
 		
 		return rect()
-			.vertical()
-			.spacing(10.0)
+			.horizontal()
+			.main_align(Alignment::SpaceEvenly)
 			.width(Size::Fill)
 			
 			.child(
 				rect()
-					.horizontal()
-					.main_align(Alignment::SpaceEvenly)
-					.width(Size::flex(1.0))
+					.main_align(Alignment::SpaceBetween)
+					.spacing(10.0)
+					.vertical()
+					.width(Size::percent(33.0))
 					
 					.child(
 						rect()
-							.cross_align(Alignment::Center)
-							.spacing(5.0)
 							.vertical()
-							.width(Size::percent(50.0))
+							.spacing(5.0)
+							.width(Size::Fill)
 							
-							.child(t!("vtr2e_health"))
+							.child(
+								label()
+									.text(t!("vtr2e_health"))
+									.text_align(TextAlign::Center)
+									.width(Size::Fill)
+							)
 							
 							.child(
 								StatefulTrack::new(health)
@@ -79,12 +84,70 @@ impl Component for Vtr2eTrackersElement
 					
 					.child(
 						rect()
-							.cross_align(Alignment::Center)
-							.spacing(5.0)
 							.vertical()
-							.width(Size::percent(50.0))
+							.spacing(5.0)
+							.width(Size::Fill)
 							
-							.child(t!("vtr2e_willpower"))
+							.child(
+								label()
+									.text(t!("vtr2e_bloodPotency"))
+									.text_align(TextAlign::Center)
+									.width(Size::Fill)
+							)
+							
+							.child(
+								StatefulTrack::new(bloodPotency)
+									.buttonsPerRow(buttonsPerRow)
+									.mode(StatefulMode::CircleOne)
+									.maximumValue(fixedMax)
+									.rowMainAlign(Alignment::Center)
+							)
+					)
+			)
+			
+			.child(
+				rect()
+					.cross_align(Alignment::Center)
+					.spacing(10.0)
+					.vertical()
+					.width(Size::percent(34.0))
+					
+					.child(
+						label()
+							.text(t!("vtr2e_vitae"))
+							.text_align(TextAlign::Center)
+							.width(Size::Fill)
+					)
+					
+					.child(
+						StatefulTrack::new(vitae)
+							.buttonsPerRow(15u64)
+							.mode(StatefulMode::BoxOne)
+							.maximumValue(vitaeMax())
+							.rowMainAlign(Alignment::Center)
+							.spacer(true)
+					)
+			)
+			
+			.child(
+				rect()
+					.main_align(Alignment::SpaceBetween)
+					.spacing(10.0)
+					.vertical()
+					.width(Size::percent(33.0))
+					
+					.child(
+						rect()
+							.vertical()
+							.spacing(5.0)
+							.width(Size::Fill)
+							
+							.child(
+								label()
+									.text(t!("vtr2e_willpower"))
+									.text_align(TextAlign::Center)
+									.width(Size::Fill)
+							)
 							
 							.child(
 								StatefulTrack::new(willpower)
@@ -95,40 +158,19 @@ impl Component for Vtr2eTrackersElement
 									.spacer(true)
 							)
 					)
-			)
-			
-			.child(
-				rect()
-					.horizontal()
-					.main_align(Alignment::SpaceEvenly)
-					.width(Size::flex(1.0))
 					
 					.child(
 						rect()
-							.cross_align(Alignment::Center)
-							.spacing(5.0)
 							.vertical()
-							.width(Size::percent(50.0))
-							
-							.child(t!("vtr2e_bloodPotency"))
+							.spacing(5.0)
+							.width(Size::Fill)
 							
 							.child(
-								StatefulTrack::new(bloodPotency)
-									.buttonsPerRow(buttonsPerRow)
-									.mode(StatefulMode::CircleOne)
-									.maximumValue(fixedMax)
-									.rowMainAlign(Alignment::Center)
+								label()
+									.text(t!("vtr2e_humanity"))
+									.text_align(TextAlign::Center)
+									.width(Size::Fill)
 							)
-					)
-					
-					.child(
-						rect()
-							.cross_align(Alignment::Center)
-							.spacing(5.0)
-							.vertical()
-							.width(Size::percent(50.0))
-							
-							.child(t!("vtr2e_humanity"))
 							
 							.child(
 								StatefulTrack::new(humanity)
@@ -138,22 +180,6 @@ impl Component for Vtr2eTrackersElement
 									.rowMainAlign(Alignment::Center)
 							)
 					)
-			)
-			
-			.child(
-				label()
-					.text(t!("vtr2e_vitae"))
-					.text_align(TextAlign::Center)
-					.width(Size::Fill)
-			)
-			
-			.child(
-				StatefulTrack::new(vitae)
-					.buttonsPerRow(40u64)
-					.mode(StatefulMode::BoxOne)
-					.maximumValue(vitaeMax())
-					.rowMainAlign(Alignment::Center)
-					.spacer(true)
 			);
 	}
 }
