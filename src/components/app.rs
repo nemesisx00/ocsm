@@ -13,7 +13,7 @@ use freya::elements::extensions::BackgroundExt;
 use freya::i18n::{I18nConfig, Locale, langid, use_init_i18n};
 use freya::prelude::{App, ButtonLayoutThemePreference, ChildrenExt, ColorsSheet,
 	ContainerExt, ContainerSizeExt, ContainerWithContentExt, Content, Gaps,
-	IntoElement, Preference, Size, Theme, WritableUtils, dark_theme, rect,
+	IntoElement, Preference, Size, Theme, dark_theme, rect,
 	use_hook, use_init_theme, use_side_effect};
 use freya::radio::{Radio, use_init_radio_station, use_radio};
 use tracing::{error, info, warn};
@@ -21,6 +21,7 @@ use vtr2e::components::Vtr2eSheetElement;
 use vtr2e::data::Vtr2eSheet;
 use vtr2e::io::{loadVtr2eSheet, saveVtr2eSheet};
 
+use crate::state::SheetData;
 use super::{ConfigElement, HomeElement, NewSheetElement};
 
 #[derive(Clone, PartialEq)]
@@ -72,8 +73,11 @@ impl App for OcsmApp
 		
 		let appState = use_radio::<AppState, DataChannel>(DataChannel::AppState);
 		
-		let cofdSheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
-		let vtr2eSheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
+		let sheetData = SheetData
+		{
+			cofd: use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd),
+			vtr2e: use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e),
+		};
 		
 		use_hook(|| saveAppState(appState.clone()));
 		
@@ -86,7 +90,7 @@ impl App for OcsmApp
 				GameSystem::Cofd => CofdSheetElement::new().into_element(),
 				GameSystem::Vtr2e => Vtr2eSheetElement::new().into_element(),
 			}
-
+			
 			ActiveContent::Config => ConfigElement::new().into_element(),
 			ActiveContent::Home => HomeElement::new().into_element(),
 		};
@@ -96,11 +100,11 @@ impl App for OcsmApp
 			if appState.read().activeContent == ActiveContent::Home
 				|| appState.read().activeContent == ActiveContent::Game(GameSystem::None)
 			{
-				clearActiveSheetData(appState.clone(), cofdSheet.clone(), vtr2eSheet.clone());
+				clearActiveSheetData(appState.clone(), sheetData.clone());
 			}
 			
-			handleSaveRequest(appState.clone(), cofdSheet.clone(), vtr2eSheet.clone());
-			handleLoadRequest(appState.clone(), cofdSheet.clone(), vtr2eSheet.clone());
+			handleSaveRequest(appState.clone(), sheetData.clone());
+			handleLoadRequest(appState.clone(), sheetData.clone());
 		});
 		
 		return rect()
@@ -118,24 +122,20 @@ impl App for OcsmApp
 
 fn clearActiveSheetData(
 	appState: impl Into<Radio<AppState, DataChannel>>,
-	cofdSheet: impl Into<Radio<CofdSheet, GameSystem>>,
-	vtr2eSheet: impl Into<Radio<Vtr2eSheet, GameSystem>>,
+	sheetData: impl Into<SheetData>,
 )
 {
 	let mut appState = appState.into();
-	let mut cofdSheet = cofdSheet.into();
-	let mut vtr2eSheet = vtr2eSheet.into();
+	let mut sheetData = sheetData.into();
 	
 	appState.write_silently().currentSavePath = None;
-	cofdSheet.set_if_modified(Default::default());
-	vtr2eSheet.set_if_modified(Default::default());
+	sheetData.clearAll();
 }
 
 /// Load sheet data from file if a load has been requested (`appState.read().loadRequested == true`).
 fn handleLoadRequest(
 	appState: impl Into<Radio<AppState, DataChannel>>,
-	cofdSheet: impl Into<Radio<CofdSheet, GameSystem>>,
-	vtr2eSheet: impl Into<Radio<Vtr2eSheet, GameSystem>>,
+	sheetData: impl Into<SheetData>,
 )
 {
 	let mut appState = appState.into();
@@ -153,19 +153,20 @@ fn handleLoadRequest(
 			None => error!("No chosen path when attempting to load a sheet."),
 			
 			Some(chosenPath) => {
+				let sheetData = sheetData.into();
 				match loadFromFile(chosenPath.clone())
 				{
 					Err(e) => error!("Failed to load sheet from file: {:?}", e),
 					
 					Ok((gameSystem, json)) => match gameSystem
 					{
-						GameSystem::Cofd => match loadCofdSheet(json, chosenPath.clone(), appState.clone(), cofdSheet.into())
+						GameSystem::Cofd => match loadCofdSheet(json, chosenPath.clone(), appState, sheetData.cofd)
 						{
 							Err(e) => error!("Failed parsing Cofd sheet: {:?}", e),
 							Ok(_) => info!("Successfully loaded sheet"),
 						}
 						
-						GameSystem::Vtr2e => match loadVtr2eSheet(json, chosenPath.clone(), appState.clone(), vtr2eSheet.into())
+						GameSystem::Vtr2e => match loadVtr2eSheet(json, chosenPath.clone(), appState, sheetData.vtr2e)
 						{
 							Err(e) => error!("Failed parsing Vtr2e sheet: {:?}", e),
 							Ok(_) => info!("Successfully loaded sheet"),
@@ -185,8 +186,7 @@ fn handleLoadRequest(
 /// Save the current sheet data to file if a save has been requested (`appState.read().saveRequested == true`).
 fn handleSaveRequest(
 	appState: impl Into<Radio<AppState, DataChannel>>,
-	cofdSheet: impl Into<Radio<CofdSheet, GameSystem>>,
-	vtr2eSheet: impl Into<Radio<Vtr2eSheet, GameSystem>>,
+	sheetData: impl Into<SheetData>,
 )
 {
 	let mut appState = appState.into();
@@ -204,13 +204,14 @@ fn handleSaveRequest(
 			None => error!("No chosen path when attempting to save a sheet."),
 			
 			Some(chosenPath) => {
+				let sheetData = sheetData.into();
 				let active = appState.read().activeContent;
 				match active
 				{
 					ActiveContent::Game(system) => match system
 					{
-						GameSystem::Cofd => saveCofdSheet(appState, cofdSheet, chosenPath),
-						GameSystem::Vtr2e => saveVtr2eSheet(appState, vtr2eSheet, chosenPath),
+						GameSystem::Cofd => saveCofdSheet(appState, sheetData.cofd, chosenPath),
+						GameSystem::Vtr2e => saveVtr2eSheet(appState, sheetData.vtr2e, chosenPath),
 						_ => {}
 					}
 					

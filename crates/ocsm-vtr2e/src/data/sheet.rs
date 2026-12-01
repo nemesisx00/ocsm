@@ -7,8 +7,7 @@ use freya::radio::RadioChannel;
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 
-use crate::data::{Vtr2eDiscipline, discipline::Vtr2eDisciplineNames};
-
+use crate::data::{Vtr2eDiscipline, Vtr2eDisciplineNames};
 use super::FeedingTarget;
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]

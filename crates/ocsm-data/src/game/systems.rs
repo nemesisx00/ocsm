@@ -6,6 +6,8 @@ pub enum GameSystem
 {
 	#[default]
 	None,
+	
+	// Chronicles of Darkness
 	Cofd,
 	Vtr2e,
 }

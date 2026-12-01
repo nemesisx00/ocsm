@@ -1,4 +1,5 @@
 mod components;
+mod state;
 
 use std::fs::{read_dir, remove_file};
 use std::path::{Path, PathBuf};
