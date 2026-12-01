@@ -1,26 +1,32 @@
 use components::buttons::IconButton;
 use data::game::GameSystem;
+use data::traits::CharacterSheet;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::icons::lucide;
 use freya::prelude::{Component, IntoElement};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 use freya::torin::size::Size;
 
-use crate::data::CofdSheet;
-
+use crate::data::Equipment;
 use super::input::CofdEquipmentInput;
 
 #[derive(Clone, PartialEq)]
-pub struct CofdEquipmentElement;
+pub struct CofdEquipmentElement<T: CharacterSheet + PartialEq + 'static>
+{
+	list: RadioSliceMut<T, Vec<Equipment>, GameSystem>,
+}
 
-impl Component for CofdEquipmentElement
+impl<T: CharacterSheet + PartialEq + 'static> Component for CofdEquipmentElement<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		let list = self.list.read()
+			.clone()
+			.into_iter()
+			.enumerate();
 		
 		return rect()
 			.spacing(5.0)
@@ -43,8 +49,8 @@ impl Component for CofdEquipmentElement
 							.innerWidth(Size::px(32.0))
 							.width(Size::px(32.0))
 							.onPress({
-								let mut sheet = sheet.clone();
-								move |_| sheet.write().equipment.push(Default::default())
+								let mut list = self.list.clone();
+								move |_| list.write().push(Default::default())
 							})
 					)
 					
@@ -55,26 +61,27 @@ impl Component for CofdEquipmentElement
 							.innerWidth(Size::px(32.0))
 							.width(Size::px(32.0))
 							.onPress({
-								let mut sheet = sheet.clone();
-								move |_| _ = sheet.write().equipment.pop()
+								let mut list = self.list.clone();
+								move |_| _ = list.write().pop()
 							})
 					)
 			)
 			
-			.children(
-				sheet.read().equipment
-					.iter()
-					.enumerate()
-					.map(|(i, _)| CofdEquipmentInput::new(i)
-						.key(i))
+			.children(list
+				.map(|(i, _)| CofdEquipmentInput::new(i, self.list.clone()).key(i))
 			);
 	}
 }
 
-impl CofdEquipmentElement
+impl<T: CharacterSheet + PartialEq + 'static> CofdEquipmentElement<T>
 {
-	pub fn new() -> Self
+	pub fn new(
+		equipment: impl Into<RadioSliceMut<T, Vec<Equipment>, GameSystem>>,
+	) -> Self
 	{
-		return Self {};
+		return Self
+		{
+			list: equipment.into(),
+		};
 	}
 }

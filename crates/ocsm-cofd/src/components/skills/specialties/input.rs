@@ -1,4 +1,5 @@
 use data::game::GameSystem;
+use data::traits::CharacterSheet;
 use freya::components::{Input, MenuItem, ScrollView, Select,
 	SelectThemePartialExt};
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
@@ -7,28 +8,27 @@ use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::prelude::{Component, DiffKey, IntoElement, WritableUtils, use_hook,
 	use_side_effect, use_state};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 use strum::IntoEnumIterator;
 
-use crate::data::{CofdSheet, CofdSkillNames};
+use crate::data::{CofdSkillNames, Specialty};
 
 #[derive(Clone, PartialEq)]
-pub struct CofdSpecialtyInput
+pub struct CofdSpecialtyInput<T: CharacterSheet + PartialEq + 'static>
 {
 	index: usize,
 	key: DiffKey,
+	specialties: RadioSliceMut<T, Vec<Specialty>, GameSystem>,
 }
 
-impl Component for CofdSpecialtyInput
+impl<T: CharacterSheet + PartialEq + 'static> Component for CofdSpecialtyInput<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
-		
-		let specialty = sheet.read().specialties.get(self.index)
+		let specialty = self.specialties.read().get(self.index)
 			.cloned()
 			.unwrap_or_default();
 		
@@ -47,8 +47,9 @@ impl Component for CofdSpecialtyInput
 		
 		use_side_effect({
 			let index = self.index;
+			let mut specialties = self.specialties.clone();
 			move || {
-				if let Some((_, spec)) = sheet.write().specialties.iter_mut()
+				if let Some((_, spec)) = specialties.write().iter_mut()
 					.enumerate()
 					.find(|(i, _)| *i == index)
 				{
@@ -102,7 +103,7 @@ impl Component for CofdSpecialtyInput
 	}
 }
 
-impl KeyExt for CofdSpecialtyInput
+impl<T: CharacterSheet + PartialEq + 'static> KeyExt for CofdSpecialtyInput<T>
 {
 	fn key_mut(&mut self) -> &mut DiffKey
 	{
@@ -110,14 +111,18 @@ impl KeyExt for CofdSpecialtyInput
 	}
 }
 
-impl CofdSpecialtyInput
+impl<T: CharacterSheet + PartialEq + 'static> CofdSpecialtyInput<T>
 {
-	pub fn new(index: impl Into<usize>) -> Self
+	pub fn new(
+		index: impl Into<usize>,
+		specialties: impl Into<RadioSliceMut<T, Vec<Specialty>, GameSystem>>,
+	) -> Self
 	{
 		return Self
 		{
 			index: index.into(),
 			key: DiffKey::default(),
+			specialties: specialties.into(),
 		};
 	}
 }

@@ -1,35 +1,37 @@
 use data::game::GameSystem;
+use data::traits::CharacterSheet;
 use freya::i18n::t;
 use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
 	ContainerWithContentExt, Content, IntoElement, Size, rect, use_side_effect,
 	use_state};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 
 use crate::components::row::DotsRow;
-use crate::data::{CofdSheet, CofdSkillsPhysical};
+use crate::data::{CofdSkills, CofdSkillsPhysical};
 
 #[derive(Clone, PartialEq)]
-pub struct CofdSkillsPhysicalElement;
+pub struct CofdSkillsPhysicalElement<T: CharacterSheet + PartialEq + 'static>
+{
+	skills: RadioSliceMut<T, CofdSkills, GameSystem>,
+	traitMax: u64,
+}
 
-impl Component for CofdSkillsPhysicalElement
+impl<T: CharacterSheet + PartialEq + 'static> Component for CofdSkillsPhysicalElement<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		let athletics = use_state(|| self.skills.read().athletics);
+		let brawl = use_state(|| self.skills.read().brawl);
+		let drive = use_state(|| self.skills.read().drive);
+		let firearms = use_state(|| self.skills.read().firearms);
+		let larceny = use_state(|| self.skills.read().larceny);
+		let stealth = use_state(|| self.skills.read().stealth);
+		let survival = use_state(|| self.skills.read().survival);
+		let weaponry = use_state(|| self.skills.read().weaponry);
 		
-		let athletics = use_state(|| sheet.read().skills.athletics);
-		let brawl = use_state(|| sheet.read().skills.brawl);
-		let drive = use_state(|| sheet.read().skills.drive);
-		let firearms = use_state(|| sheet.read().skills.firearms);
-		let larceny = use_state(|| sheet.read().skills.larceny);
-		let stealth = use_state(|| sheet.read().skills.stealth);
-		let survival = use_state(|| sheet.read().skills.survival);
-		let weaponry = use_state(|| sheet.read().skills.weaponry);
-
-		let traitMax = sheet.read().traitMax();
-		
-		use_side_effect(move || {
-			let updated = CofdSkillsPhysical
+		use_side_effect({
+			let mut skills = self.skills.clone();
+			move || skills.write().updatePhysical(CofdSkillsPhysical
 			{
 				athletics: athletics(),
 				brawl: brawl(),
@@ -39,9 +41,7 @@ impl Component for CofdSkillsPhysicalElement
 				stealth: stealth(),
 				survival: survival(),
 				weaponry: weaponry(),
-			};
-			
-			sheet.write().skills.updatePhysical(updated);
+			})
 		});
 		
 		return rect()
@@ -52,50 +52,57 @@ impl Component for CofdSkillsPhysicalElement
 			
 			.child(
 				DotsRow::new(t!("cofd_athletics"), athletics)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_brawl"), brawl)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_drive"), drive)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_firearms"), firearms)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_larceny"), larceny)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_stealth"), stealth)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_survival"), survival)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_weaponry"), weaponry)
-					.max(traitMax)
+					.max(self.traitMax)
 			);
 	}
 }
 
-impl CofdSkillsPhysicalElement
+impl<T: CharacterSheet + PartialEq + 'static> CofdSkillsPhysicalElement<T>
 {
-	pub fn new() -> Self
+	pub fn new(
+		skills: impl Into<RadioSliceMut<T, CofdSkills, GameSystem>>,
+		traitMax: impl Into<u64>,
+	) -> Self
 	{
-		return Self {};
+		return Self
+		{
+			skills: skills.into(),
+			traitMax: traitMax.into(),
+		};
 	}
 }

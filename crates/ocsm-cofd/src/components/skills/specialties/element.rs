@@ -1,24 +1,32 @@
 use components::buttons::IconButton;
 use data::game::GameSystem;
-use freya::elements::extensions::{ChildrenExt, ContainerSizeExt, ContainerWithContentExt, KeyExt};
+use data::traits::CharacterSheet;
+use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
+	ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::icons::lucide;
 use freya::prelude::{Component, IntoElement};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 use freya::torin::size::Size;
 
-use crate::data::CofdSheet;
+use crate::data::Specialty;
 use super::input::CofdSpecialtyInput;
 
 #[derive(Clone, PartialEq)]
-pub struct CofdSpecialtiesElement;
+pub struct CofdSpecialtiesElement<T: CharacterSheet + PartialEq + 'static>
+{
+	list: RadioSliceMut<T, Vec<Specialty>, GameSystem>,
+}
 
-impl Component for CofdSpecialtiesElement
+impl<T: CharacterSheet + PartialEq + 'static> Component for CofdSpecialtiesElement<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		let list = self.list.read()
+			.clone()
+			.into_iter()
+			.enumerate();
 		
 		return rect()
 			.spacing(5.0)
@@ -41,8 +49,8 @@ impl Component for CofdSpecialtiesElement
 							.innerWidth(Size::px(32.0))
 							.width(Size::px(32.0))
 							.onPress({
-								let mut sheet = sheet.clone();
-								move |_| sheet.write().specialties.push(Default::default())
+								let mut list = self.list.clone();
+								move |_| list.write().push(Default::default())
 							})
 					)
 					
@@ -53,26 +61,27 @@ impl Component for CofdSpecialtiesElement
 							.innerWidth(Size::px(32.0))
 							.width(Size::px(32.0))
 							.onPress({
-								let mut sheet = sheet.clone();
-								move |_| _ = sheet.write().specialties.pop()
+								let mut list = self.list.clone();
+								move |_| _ = list.write().pop()
 							})
 					)
 			)
 			
-			.children(
-				sheet.read().specialties
-					.iter()
-					.enumerate()
-					.map(|(i, _)| CofdSpecialtyInput::new(i)
-						.key(i))
+			.children(list
+					.map(|(i, _)| CofdSpecialtyInput::new(i, self.list.clone()).key(i))
 			);
 	}
 }
 
-impl CofdSpecialtiesElement
+impl<T: CharacterSheet + PartialEq + 'static> CofdSpecialtiesElement<T>
 {
-	pub fn new() -> Self
+	pub fn new(
+		specialties: impl Into<RadioSliceMut<T, Vec<Specialty>, GameSystem>>,
+	) -> Self
 	{
-		return Self {};
+		return Self
+		{
+			list: specialties.into(),
+		};
 	}
 }

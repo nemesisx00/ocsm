@@ -1,7 +1,5 @@
-use data::game::GameSystem;
 use data::stateful::StatefulValue;
 use data::traits::CharacterSheet;
-use freya::radio::RadioChannel;
 use serde::{Deserialize, Serialize};
 use crate::data::attributes::CofdAttributes;
 use crate::data::items::{Equipment, Weapon};
@@ -72,8 +70,6 @@ impl Default for CofdSheet
 		};
 	}
 }
-
-impl RadioChannel<CofdSheet> for GameSystem {}
 
 impl CofdSheet
 {

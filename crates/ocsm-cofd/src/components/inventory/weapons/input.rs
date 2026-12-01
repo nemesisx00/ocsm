@@ -1,4 +1,5 @@
 use data::game::GameSystem;
+use data::traits::CharacterSheet;
 use freya::components::Input;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
@@ -6,27 +7,26 @@ use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::prelude::{Component, DiffKey, IntoElement, use_side_effect,
 	use_state};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 
-use crate::data::{CofdSheet, Weapon};
+use crate::data::Weapon;
 
 #[derive(Clone, PartialEq)]
-pub struct CofdWeaponInput
+pub struct CofdWeaponInput<T: CharacterSheet + PartialEq + 'static>
 {
 	index: usize,
 	key: DiffKey,
+	list: RadioSliceMut<T, Vec<Weapon>, GameSystem>,
 }
 
-impl Component for CofdWeaponInput
+impl<T: CharacterSheet + PartialEq + 'static> Component for CofdWeaponInput<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
-		
-		let weapon = sheet.read().weapons.get(self.index)
+		let weapon = self.list.read().get(self.index)
 			.cloned()
 			.unwrap_or_default();
 		
@@ -40,21 +40,19 @@ impl Component for CofdWeaponInput
 		
 		use_side_effect({
 			let index = self.index;
+			let mut list = self.list.clone();
 			move || {
-				if let Some((_, wep)) = sheet.write().weapons.iter_mut()
+				if let Some((_, wep)) = list.write().iter_mut()
 					.enumerate()
 					.find(|(i, _)| *i == index)
 				{
-					wep.update(&Weapon
-					{
-						clip: clip.read().clone(),
-						damage: damage.read().clone(),
-						name: name.read().clone(),
-						initiative: initiative.read().clone(),
-						range: range.read().clone(),
-						size: size.read().clone(),
-						strength: strength.read().clone(),
-					});
+					wep.clip = clip.read().clone();
+					wep.damage = damage.read().clone();
+					wep.name = name.read().clone();
+					wep.initiative = initiative.read().clone();
+					wep.range = range.read().clone();
+					wep.size = size.read().clone();
+					wep.strength = strength.read().clone();
 				}
 			}
 		});
@@ -110,7 +108,7 @@ impl Component for CofdWeaponInput
 	}
 }
 
-impl KeyExt for CofdWeaponInput
+impl<T: CharacterSheet + PartialEq + 'static> KeyExt for CofdWeaponInput<T>
 {
 	fn key_mut(&mut self) -> &mut DiffKey
 	{
@@ -118,14 +116,18 @@ impl KeyExt for CofdWeaponInput
 	}
 }
 
-impl CofdWeaponInput
+impl<T: CharacterSheet + PartialEq + 'static> CofdWeaponInput<T>
 {
-	pub fn new(index: impl Into<usize>) -> Self
+	pub fn new(
+		index: impl Into<usize>,
+		weapons: impl Into<RadioSliceMut<T, Vec<Weapon>, GameSystem>>,
+	) -> Self
 	{
 		return Self
 		{
 			index: index.into(),
 			key: DiffKey::default(),
+			list: weapons.into(),
 		};
 	}
 }

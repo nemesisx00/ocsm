@@ -1,9 +1,7 @@
 use cofd::data::{CofdAttributes, CofdSkills, Equipment, Merit, Specialty,
 	Weapon};
-use data::game::GameSystem;
 use data::stateful::StatefulValue;
 use data::traits::CharacterSheet;
-use freya::radio::RadioChannel;
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 
@@ -86,8 +84,6 @@ impl Default for Vtr2eSheet
 		};
 	}
 }
-
-impl RadioChannel<Vtr2eSheet> for GameSystem {}
 
 impl Vtr2eSheet
 {

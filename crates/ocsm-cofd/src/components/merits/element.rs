@@ -1,25 +1,32 @@
 use components::buttons::IconButton;
 use data::game::GameSystem;
+use data::traits::CharacterSheet;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::icons::lucide;
 use freya::prelude::{Component, IntoElement};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 use freya::torin::size::Size;
 
-use crate::data::CofdSheet;
+use crate::data::Merit;
 use super::input::CofdMeritInput;
 
 #[derive(Clone, PartialEq)]
-pub struct CofdMeritsElement;
+pub struct CofdMeritsElement<T: CharacterSheet + PartialEq + 'static>
+{
+	list: RadioSliceMut<T, Vec<Merit>, GameSystem>,
+}
 
-impl Component for CofdMeritsElement
+impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritsElement<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		let list = self.list.read()
+			.clone()
+			.into_iter()
+			.enumerate();
 		
 		return rect()
 			.spacing(5.0)
@@ -42,8 +49,8 @@ impl Component for CofdMeritsElement
 							.innerWidth(Size::px(32.0))
 							.width(Size::px(32.0))
 							.onPress({
-								let mut sheet = sheet.clone();
-								move |_| sheet.write().merits.push(Default::default())
+								let mut list = self.list.clone();
+								move |_| list.write().push(Default::default())
 							})
 					)
 					
@@ -54,26 +61,27 @@ impl Component for CofdMeritsElement
 							.innerWidth(Size::px(32.0))
 							.width(Size::px(32.0))
 							.onPress({
-								let mut sheet = sheet.clone();
-								move |_| _ = sheet.write().merits.pop()
+								let mut list = self.list.clone();
+								move |_| _ = list.write().pop()
 							})
 					)
 			)
 			
-			.children(
-				sheet.read().merits
-					.iter()
-					.enumerate()
-					.map(|(i, _)| CofdMeritInput::new(i)
-						.key(i))
+			.children(list
+				.map(|(i, _)| CofdMeritInput::new(i, self.list.clone()).key(i))
 			);
 	}
 }
 
-impl CofdMeritsElement
+impl<T: CharacterSheet + PartialEq + 'static> CofdMeritsElement<T>
 {
-	pub fn new() -> Self
+	pub fn new(
+		merits: impl Into<RadioSliceMut<T, Vec<Merit>, GameSystem>>,
+	) -> Self
 	{
-		return Self {};
+		return Self
+		{
+			list: merits.into(),
+		};
 	}
 }

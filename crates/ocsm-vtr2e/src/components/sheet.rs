@@ -1,5 +1,9 @@
+use cofd::components::{CofdEquipmentElement, CofdMeritsElement,
+	CofdSpecialtiesElement, CofdTraitsElement, CofdWeaponsElement};
 use components::burger::OcsmMenu;
+use components::input::StringList;
 use data::constants::BorderColor;
+use data::game::GameSystem;
 use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
 use freya::elements::extensions::{ChildrenExt, ContainerConstraintsExt,
 	ContainerSizeExt, ContainerWithContentExt, DecorationExt, TextStyleExt};
@@ -8,6 +12,7 @@ use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::prelude::{Border, BorderAlignment, Component, FontWeight,
 	IntoElement, TextAlign, WritableUtils, use_state};
+use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
@@ -15,12 +20,8 @@ use freya::winit::window::CursorIcon;
 
 use crate::components::details::Vtr2eDetailsElement;
 use crate::components::disciplines::element::Vtr2eDisciplinesElement;
-use crate::components::info::{Vtr2eAspirationsElement, Vtr2eBanesElement,
-	Vtr2eConditionsElement};
-use crate::components::inventory::{Vtr2eEquipmentElement, Vtr2eWeaponsElement};
-use crate::components::merits::Vtr2eMeritsElement;
-use crate::components::skills::Vtr2eSpecialtiesElement;
-use crate::components::traits::{Vtr2eDerivedTraitsElement, Vtr2eTraitsElement};
+use crate::components::traits::{Vtr2eDerivedTraitsElement, Vtr2eTrackersElement};
+use crate::data::Vtr2eSheet;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 enum TabNames
@@ -40,6 +41,18 @@ impl Component for Vtr2eSheetElement
 {
 	fn render(&self) -> impl IntoElement
 	{
+		let sheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
+		
+		let aspirations = sheet.slice_mut_current(|sheet| &mut sheet.aspirations);
+		let attributes = sheet.slice_mut_current(|sheet| &mut sheet.attributes);
+		let banes = sheet.slice_mut_current(|sheet| &mut sheet.banes);
+		let conditions = sheet.slice_mut_current(|sheet| &mut sheet.conditions);
+		let equipment = sheet.slice_mut_current(|sheet| &mut sheet.equipment);
+		let merits = sheet.slice_mut_current(|sheet| &mut sheet.merits);
+		let skills = sheet.slice_mut_current(|sheet| &mut sheet.skills);
+		let specialties = sheet.slice_mut_current(|sheet| &mut sheet.specialties);
+		let weapons = sheet.slice_mut_current(|sheet| &mut sheet.weapons);
+		
 		let mut currentTab = use_state(|| TabNames::default());
 		
 		let tabButtonWidth = Size::px(175.0);
@@ -66,7 +79,12 @@ impl Component for Vtr2eSheetElement
 									.width(Size::flex(1.0))
 							)
 							
-							.child(Vtr2eTraitsElement::new())
+							.child(CofdTraitsElement::new(
+								attributes,
+								skills,
+								Vtr2eTrackersElement::new(),
+								sheet.read().traitMax())
+							)
 							
 							.child(
 								rect()
@@ -145,9 +163,9 @@ impl Component for Vtr2eSheetElement
 									.spacing(15.0)
 									.width(Size::flex(1.0))
 									
-									.child(Vtr2eAspirationsElement::new())
-									.child(Vtr2eBanesElement::new())
-									.child(Vtr2eConditionsElement::new())
+									.child(StringList::new(t!("cofd_aspirationsLabel"), aspirations))
+									.child(StringList::new(t!("vtr2e_banesLabel"), banes))
+									.child(StringList::new(t!("cofd_conditionsLabel"), conditions))
 							))
 
 							.maybe_child((TabNames::Disciplines == currentTab()).then(||
@@ -166,9 +184,9 @@ impl Component for Vtr2eSheetElement
 									.vertical()
 									.spacing(15.0)
 									.width(Size::flex(1.0))
-											
-									.child(Vtr2eSpecialtiesElement::new())
-									.child(Vtr2eMeritsElement::new())
+									
+									.child(CofdSpecialtiesElement::new(specialties))
+									.child(CofdMeritsElement::new(merits))
 							))
 							
 							.maybe_child((TabNames::Inventory == currentTab()).then(||
@@ -177,9 +195,9 @@ impl Component for Vtr2eSheetElement
 									.vertical()
 									.spacing(15.0)
 									.width(Size::flex(1.0))
-											
-									.child(Vtr2eWeaponsElement::new())
-									.child(Vtr2eEquipmentElement::new())
+									
+									.child(CofdWeaponsElement::new(weapons))
+									.child(CofdEquipmentElement::new(equipment))
 							))
 					)
 					

@@ -1,5 +1,7 @@
-use freya::i18n::t;
+use freya::{i18n::t, radio::RadioChannel};
 use serde::{Deserialize, Serialize};
+
+use crate::traits::CharacterSheet;
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, Hash, PartialEq, PartialOrd, Ord, Serialize)]
 pub enum GameSystem
@@ -11,6 +13,8 @@ pub enum GameSystem
 	Cofd,
 	Vtr2e,
 }
+
+impl<T: CharacterSheet> RadioChannel<T> for GameSystem {}
 
 impl GameSystem
 {

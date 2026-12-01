@@ -1,6 +1,7 @@
 use components::stateful::StatefulTrack;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
+use data::traits::CharacterSheet;
 use freya::components::Input;
 use freya::elements::extensions::{ChildrenExt, ContainerPositionExt,
 	ContainerSizeExt, ContainerWithContentExt, KeyExt};
@@ -8,27 +9,26 @@ use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::prelude::{Component, DiffKey, IntoElement, use_side_effect,
 	use_state};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 
-use crate::data::{CofdSheet, Merit};
+use crate::data::Merit;
 
 #[derive(Clone, PartialEq)]
-pub struct CofdMeritInput
+pub struct CofdMeritInput<T: CharacterSheet + PartialEq + 'static>
 {
 	index: usize,
 	key: DiffKey,
+	merits: RadioSliceMut<T, Vec<Merit>, GameSystem>,
 }
 
-impl Component for CofdMeritInput
+impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritInput<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
-		
-		let merit = sheet.read().merits.get(self.index)
+		let merit = self.merits.read().get(self.index)
 			.cloned()
 			.unwrap_or_default();
 		
@@ -39,8 +39,9 @@ impl Component for CofdMeritInput
 		
 		use_side_effect({
 			let index = self.index;
+			let mut merits = self.merits.clone();
 			move || {
-				if let Some((_, m)) = sheet.write().merits.iter_mut()
+				if let Some((_, m)) = merits.write().iter_mut()
 					.enumerate()
 					.find(|(i, _)| *i == index)
 				{
@@ -50,12 +51,9 @@ impl Component for CofdMeritInput
 						true => None,
 					};
 					
-					m.update(&Merit
-					{
-						description: desc,
-						dots: dots().one,
-						name: name.read().clone(),
-					});
+					m.description = desc;
+					m.dots = dots().one;
+					m.name = name.read().clone();
 				}
 			}
 		});
@@ -97,7 +95,7 @@ impl Component for CofdMeritInput
 	}
 }
 
-impl KeyExt for CofdMeritInput
+impl<T: CharacterSheet + PartialEq + 'static> KeyExt for CofdMeritInput<T>
 {
 	fn key_mut(&mut self) -> &mut DiffKey
 	{
@@ -105,14 +103,18 @@ impl KeyExt for CofdMeritInput
 	}
 }
 
-impl CofdMeritInput
+impl<T: CharacterSheet + PartialEq + 'static> CofdMeritInput<T>
 {
-	pub fn new(index: impl Into<usize>) -> Self
+	pub fn new(
+		index: impl Into<usize>,
+		merits: impl Into<RadioSliceMut<T, Vec<Merit>, GameSystem>>,
+	) -> Self
 	{
 		return Self
 		{
 			index: index.into(),
 			key: DiffKey::default(),
+			merits: merits.into(),
 		};
 	}
 }

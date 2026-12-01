@@ -1,41 +1,42 @@
 use data::game::GameSystem;
+use data::traits::CharacterSheet;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt};
 use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::prelude::{Component, IntoElement, use_side_effect, use_state};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 
 use crate::components::row::DotsRow;
-use crate::data::{CofdAttributesPhysical, CofdSheet};
+use crate::data::{CofdAttributes, CofdAttributesPhysical};
 
 #[derive(Clone, PartialEq)]
-pub struct CofdAttributesPhysicalElement;
+pub struct CofdAttributesPhysicalElement<T: CharacterSheet + PartialEq + 'static>
+{
+	attributes: RadioSliceMut<T, CofdAttributes, GameSystem>,
+	traitMax: u64,
+}
 
-impl Component for CofdAttributesPhysicalElement
+impl<T: CharacterSheet + PartialEq + 'static> Component for CofdAttributesPhysicalElement<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
-
-		let dexterity = use_state(|| sheet.read().attributes.dexterity);
-		let stamina = use_state(|| sheet.read().attributes.stamina);
-		let strength = use_state(|| sheet.read().attributes.strength);
+		let dexterity = use_state(|| self.attributes.read().dexterity);
+		let stamina = use_state(|| self.attributes.read().stamina);
+		let strength = use_state(|| self.attributes.read().strength);
 		
-		let traitMax = sheet.read().traitMax();
 		let traitMin = 1u64;
 		
-		use_side_effect(move || {
-			let updated = CofdAttributesPhysical
+		use_side_effect({
+			let mut attributes = self.attributes.clone();
+			move || attributes.write().updatePhysical(CofdAttributesPhysical
 			{
 				dexterity: dexterity(),
 				stamina: stamina(),
 				strength: strength(),
-			};
-			
-			sheet.write().attributes.updatePhysical(updated);
+			})
 		});
 		
 		return rect()
@@ -46,28 +47,35 @@ impl Component for CofdAttributesPhysicalElement
 			
 			.child(
 				DotsRow::new(t!("cofd_strength"), strength)
-					.max(traitMax)
+					.max(self.traitMax)
 					.min(traitMin)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_dexterity"), dexterity)
-					.max(traitMax)
+					.max(self.traitMax)
 					.min(traitMin)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_stamina"), stamina)
-					.max(traitMax)
+					.max(self.traitMax)
 					.min(traitMin)
 			);
 	}
 }
 
-impl CofdAttributesPhysicalElement
+impl<T: CharacterSheet + PartialEq + 'static> CofdAttributesPhysicalElement<T>
 {
-	pub fn new() -> Self
+	pub fn new(
+		attributes: impl Into<RadioSliceMut<T, CofdAttributes, GameSystem>>,
+		traitMax: impl Into<u64>,
+	) -> Self
 	{
-		return Self {};
+		return Self
+		{
+			attributes: attributes.into(),
+			traitMax: traitMax.into(),
+		};
 	}
 }

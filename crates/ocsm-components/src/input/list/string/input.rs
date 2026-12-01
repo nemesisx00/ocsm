@@ -1,41 +1,38 @@
 use data::game::GameSystem;
+use data::traits::CharacterSheet;
 use freya::components::Input;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
 use freya::prelude::{Component, DiffKey, IntoElement, use_side_effect,
 	use_state};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 
-use crate::data::Vtr2eSheet;
-
 #[derive(Clone, PartialEq)]
-pub struct Vtr2eBaneInput
+pub struct StringListInput<T: CharacterSheet + PartialEq + 'static>
 {
 	index: usize,
 	key: DiffKey,
+	radio: RadioSliceMut<T, Vec<String>, GameSystem>,
 }
 
-impl Component for Vtr2eBaneInput
+impl<T: CharacterSheet + PartialEq + 'static> Component for StringListInput<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut sheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
-		
-		let value = use_state(|| match sheet.read().banes.get(self.index)
-		{
-			None => String::default(),
-			Some(val) => val.clone(),
-		});
+		let value = use_state(|| self.radio.read().get(self.index).cloned().unwrap_or_default());
 		
 		use_side_effect({
 			let index = self.index;
-			move || if let Some(bane) = sheet.write().banes.get_mut(index)
-			{
-				*bane = value.read().clone();
+			let mut radio = self.radio.clone();
+			move || {
+				if let Some(string) = radio.write().get_mut(index)
+				{
+					*string = value.read().clone();
+				}
 			}
 		});
 		
@@ -53,7 +50,7 @@ impl Component for Vtr2eBaneInput
 	}
 }
 
-impl KeyExt for Vtr2eBaneInput
+impl<T: CharacterSheet + PartialEq + 'static> KeyExt for StringListInput<T>
 {
 	fn key_mut(&mut self) -> &mut DiffKey
 	{
@@ -61,14 +58,18 @@ impl KeyExt for Vtr2eBaneInput
 	}
 }
 
-impl Vtr2eBaneInput
+impl<T: CharacterSheet + PartialEq + 'static> StringListInput<T>
 {
-	pub fn new(index: impl Into<usize>) -> Self
+	pub fn new(
+		index: impl Into<usize>,
+		radio: impl Into<RadioSliceMut<T, Vec<String>, GameSystem>>
+	) -> Self
 	{
 		return Self
 		{
 			index: index.into(),
 			key: Default::default(),
+			radio: radio.into()
 		};
 	}
 }

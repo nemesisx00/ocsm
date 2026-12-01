@@ -1,35 +1,37 @@
 use data::game::GameSystem;
+use data::traits::CharacterSheet;
 use freya::i18n::t;
 use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
 	ContainerWithContentExt, Content, IntoElement, Size, rect, use_side_effect,
 	use_state};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 
 use crate::components::row::DotsRow;
-use crate::data::{CofdSheet, CofdSkillsMental};
+use crate::data::{CofdSkills, CofdSkillsMental};
 
 #[derive(Clone, PartialEq)]
-pub struct CofdSkillsMentalElement;
+pub struct CofdSkillsMentalElement<T: CharacterSheet + PartialEq + 'static>
+{
+	skills: RadioSliceMut<T, CofdSkills, GameSystem>,
+	traitMax: u64,
+}
 
-impl Component for CofdSkillsMentalElement
+impl<T: CharacterSheet + PartialEq + 'static> Component for CofdSkillsMentalElement<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		let academics = use_state(|| self.skills.read().academics);
+		let computer = use_state(|| self.skills.read().computer);
+		let crafts = use_state(|| self.skills.read().crafts);
+		let investigation = use_state(|| self.skills.read().investigation);
+		let medicine = use_state(|| self.skills.read().medicine);
+		let occult = use_state(|| self.skills.read().occult);
+		let politics = use_state(|| self.skills.read().politics);
+		let science = use_state(|| self.skills.read().science);
 		
-		let academics = use_state(|| sheet.read().skills.academics);
-		let computer = use_state(|| sheet.read().skills.computer);
-		let crafts = use_state(|| sheet.read().skills.crafts);
-		let investigation = use_state(|| sheet.read().skills.investigation);
-		let medicine = use_state(|| sheet.read().skills.medicine);
-		let occult = use_state(|| sheet.read().skills.occult);
-		let politics = use_state(|| sheet.read().skills.politics);
-		let science = use_state(|| sheet.read().skills.science);
-		
-		let traitMax = sheet.read().traitMax();
-		
-		use_side_effect(move || {
-			let updated = CofdSkillsMental
+		use_side_effect({
+			let mut skills = self.skills.clone();
+			move || skills.write().updateMental(CofdSkillsMental
 			{
 				academics: academics(),
 				computer: computer(),
@@ -39,9 +41,7 @@ impl Component for CofdSkillsMentalElement
 				occult: occult(),
 				politics: politics(),
 				science: science(),
-			};
-			
-			sheet.write().skills.updateMental(updated);
+			})
 		});
 		
 		return rect()
@@ -52,50 +52,57 @@ impl Component for CofdSkillsMentalElement
 			
 			.child(
 				DotsRow::new(t!("cofd_academics"), academics)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_computer"), computer)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_crafts"), crafts)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_investigation"), investigation)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_medicine"), medicine)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_occult"), occult)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_politics"), politics)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_science"), science)
-					.max(traitMax)
+					.max(self.traitMax)
 			);
 	}
 }
 
-impl CofdSkillsMentalElement
+impl<T: CharacterSheet + PartialEq + 'static> CofdSkillsMentalElement<T>
 {
-	pub fn new() -> Self
+	pub fn new(
+		skills: impl Into<RadioSliceMut<T, CofdSkills, GameSystem>>,
+		traitMax: impl Into<u64>,
+	) -> Self
 	{
-		return Self {};
+		return Self
+		{
+			skills: skills.into(),
+			traitMax: traitMax.into(),
+		};
 	}
 }

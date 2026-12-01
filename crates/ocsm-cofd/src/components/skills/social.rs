@@ -1,35 +1,37 @@
 use data::game::GameSystem;
+use data::traits::CharacterSheet;
 use freya::i18n::t;
 use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
 	ContainerWithContentExt, Content, IntoElement, Size, rect, use_side_effect,
 	use_state};
-use freya::radio::use_radio;
+use freya::radio::RadioSliceMut;
 
 use crate::components::row::DotsRow;
-use crate::data::{CofdSheet, CofdSkillsSocial};
+use crate::data::{CofdSkills, CofdSkillsSocial};
 
 #[derive(Clone, PartialEq)]
-pub struct CofdSkillsSocialElement;
+pub struct CofdSkillsSocialElement<T: CharacterSheet + PartialEq + 'static>
+{
+	skills: RadioSliceMut<T, CofdSkills, GameSystem>,
+	traitMax: u64,
+}
 
-impl Component for CofdSkillsSocialElement
+impl<T: CharacterSheet + PartialEq + 'static> Component for CofdSkillsSocialElement<T>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let mut sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		let animalKen = use_state(|| self.skills.read().animalKen);
+		let empathy = use_state(|| self.skills.read().empathy);
+		let expression = use_state(|| self.skills.read().expression);
+		let intimidation = use_state(|| self.skills.read().intimidation);
+		let persuasion = use_state(|| self.skills.read().persuasion);
+		let socialize = use_state(|| self.skills.read().socialize);
+		let streetwise = use_state(|| self.skills.read().streetwise);
+		let subterfuge = use_state(|| self.skills.read().subterfuge);
 		
-		let animalKen = use_state(|| sheet.read().skills.animalKen);
-		let empathy = use_state(|| sheet.read().skills.empathy);
-		let expression = use_state(|| sheet.read().skills.expression);
-		let intimidation = use_state(|| sheet.read().skills.intimidation);
-		let persuasion = use_state(|| sheet.read().skills.persuasion);
-		let socialize = use_state(|| sheet.read().skills.socialize);
-		let streetwise = use_state(|| sheet.read().skills.streetwise);
-		let subterfuge = use_state(|| sheet.read().skills.subterfuge);
-		
-		let traitMax = sheet.read().traitMax();
-		
-		use_side_effect(move || {
-			let updated = CofdSkillsSocial
+		use_side_effect({
+			let mut skills = self.skills.clone();
+			move || skills.write().updateSocial(CofdSkillsSocial
 			{
 				animalKen: animalKen(),
 				empathy: empathy(),
@@ -39,9 +41,7 @@ impl Component for CofdSkillsSocialElement
 				socialize: socialize(),
 				streetwise: streetwise(),
 				subterfuge: subterfuge(),
-			};
-			
-			sheet.write().skills.updateSocial(updated);
+			})
 		});
 		
 		return rect()
@@ -52,50 +52,57 @@ impl Component for CofdSkillsSocialElement
 			
 			.child(
 				DotsRow::new(t!("cofd_animalKen"), animalKen)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_empathy"), empathy)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_expression"), expression)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_intimidation"), intimidation)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_persuasion"), persuasion)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_socialize"), socialize)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_streetwise"), streetwise)
-					.max(traitMax)
+					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_subterfuge"), subterfuge)
-					.max(traitMax)
+					.max(self.traitMax)
 			);
 	}
 }
 
-impl CofdSkillsSocialElement
+impl<T: CharacterSheet + PartialEq + 'static> CofdSkillsSocialElement<T>
 {
-	pub fn new() -> Self
+	pub fn new(
+		skills: impl Into<RadioSliceMut<T, CofdSkills, GameSystem>>,
+		traitMax: impl Into<u64>,
+	) -> Self
 	{
-		return Self {};
+		return Self
+		{
+			skills: skills.into(),
+			traitMax: traitMax.into(),
+		};
 	}
 }

@@ -1,5 +1,7 @@
 use components::burger::OcsmMenu;
+use components::input::StringList;
 use data::constants::BorderColor;
+use data::game::GameSystem;
 use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
 use freya::elements::extensions::{ContainerConstraintsExt, ContainerSizeExt,
 	DecorationExt, TextStyleExt};
@@ -8,17 +10,19 @@ use freya::i18n::t;
 use freya::prelude::{Border, BorderAlignment, ChildrenExt, Component,
 	ContainerWithContentExt, Content, FontWeight, IntoElement, TextAlign,
 	WritableUtils, rect, use_state};
+use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
 
 use crate::components::details::CofdDetailsElement;
-use crate::components::info::{CofdAspirationsElement, CofdConditionsElement};
 use crate::components::inventory::{CofdEquipmentElement, CofdWeaponsElement};
 use crate::components::merits::CofdMeritsElement;
 use crate::components::skills::CofdSpecialtiesElement;
 use crate::components::traits::derived::CofdDerivedTraitsElement;
 use crate::components::traits::element::CofdTraitsElement;
+use crate::components::traits::trackers::CofdTrackersElement;
+use crate::data::CofdSheet;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 enum TabNames
@@ -37,6 +41,17 @@ impl Component for CofdSheetElement
 {
 	fn render(&self) -> impl IntoElement
 	{
+		let sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		
+		let aspirations = sheet.slice_mut_current(|sheet| &mut sheet.aspirations);
+		let attributes = sheet.slice_mut_current(|sheet| &mut sheet.attributes);
+		let conditions = sheet.slice_mut_current(|sheet| &mut sheet.conditions);
+		let equipment = sheet.slice_mut_current(|sheet| &mut sheet.equipment);
+		let merits = sheet.slice_mut_current(|sheet| &mut sheet.merits);
+		let skills = sheet.slice_mut_current(|sheet| &mut sheet.skills);
+		let specialties = sheet.slice_mut_current(|sheet| &mut sheet.specialties);
+		let weapons = sheet.slice_mut_current(|sheet| &mut sheet.weapons);
+		
 		let mut currentTab = use_state(|| TabNames::default());
 		
 		let tabButtonWidth = Size::px(175.0);
@@ -57,7 +72,12 @@ impl Component for CofdSheetElement
 					.width(Size::flex(1.0))
 			)
 			
-			.child(CofdTraitsElement::new())
+			.child(CofdTraitsElement::new(
+				attributes,
+				skills,
+				CofdTrackersElement::new(),
+				sheet.read().traitMax())
+			)
 			
 			.child(
 				rect()
@@ -133,8 +153,8 @@ impl Component for CofdSheetElement
 							.spacing(15.0)
 							.width(Size::flex(1.0))
 							
-							.child(CofdAspirationsElement::new())
-							.child(CofdConditionsElement::new())
+							.child(StringList::new(t!("cofd_aspirationsLabel"), aspirations))
+							.child(StringList::new(t!("cofd_conditionsLabel"), conditions))
 					)
 			))
 			
@@ -147,8 +167,8 @@ impl Component for CofdSheetElement
 							.spacing(15.0)
 							.width(Size::flex(1.0))
 							
-							.child(CofdSpecialtiesElement::new())
-							.child(CofdMeritsElement::new())
+							.child(CofdSpecialtiesElement::new(specialties))
+							.child(CofdMeritsElement::new(merits))
 					)
 			))
 			
@@ -161,8 +181,8 @@ impl Component for CofdSheetElement
 							.spacing(15.0)
 							.width(Size::flex(1.0))
 							
-							.child(CofdWeaponsElement::new())
-							.child(CofdEquipmentElement::new())
+							.child(CofdWeaponsElement::new(weapons))
+							.child(CofdEquipmentElement::new(equipment))
 					)
 			))
 			
