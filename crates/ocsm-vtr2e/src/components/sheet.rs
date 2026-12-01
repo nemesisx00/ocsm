@@ -17,6 +17,9 @@ use crate::components::details::Vtr2eDetailsElement;
 use crate::components::disciplines::element::Vtr2eDisciplinesElement;
 use crate::components::info::{Vtr2eAspirationsElement, Vtr2eBanesElement,
 	Vtr2eConditionsElement};
+use crate::components::inventory::{Vtr2eEquipmentElement, Vtr2eWeaponsElement};
+use crate::components::merits::Vtr2eMeritsElement;
+use crate::components::skills::Vtr2eSpecialtiesElement;
 use crate::components::traits::{Vtr2eDerivedTraitsElement, Vtr2eTraitsElement};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -164,8 +167,8 @@ impl Component for Vtr2eSheetElement
 									.spacing(15.0)
 									.width(Size::flex(1.0))
 											
-										//	.child(CofdSpecialtiesElement::new())
-										//	.child(CofdMeritsElement::new())
+									.child(Vtr2eSpecialtiesElement::new())
+									.child(Vtr2eMeritsElement::new())
 							))
 							
 							.maybe_child((TabNames::Inventory == currentTab()).then(||
@@ -175,8 +178,8 @@ impl Component for Vtr2eSheetElement
 									.spacing(15.0)
 									.width(Size::flex(1.0))
 											
-										//	.child(CofdWeaponsElement::new())
-										//	.child(CofdEquipmentElement::new())
+									.child(Vtr2eWeaponsElement::new())
+									.child(Vtr2eEquipmentElement::new())
 							))
 					)
 					
