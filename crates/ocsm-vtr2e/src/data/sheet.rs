@@ -192,7 +192,7 @@ impl Vtr2eSheet
 			_ => 10,
 		};
 	}
-
+	
 	pub fn deduplicateDisciplines(&mut self)
 	{
 		let mut disciplines = vec![];
