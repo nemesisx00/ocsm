@@ -2,12 +2,15 @@ use components::buttons::IconButton;
 use data::game::GameSystem;
 use data::traits::CharacterSheet;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
-	ContainerWithContentExt, KeyExt};
+	ContainerWithContentExt, KeyExt, TextStyleExt};
+use freya::elements::label::label;
 use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::icons::lucide;
-use freya::prelude::{Component, IntoElement};
+use freya::prelude::{Component, IntoElement, TextAlign};
 use freya::radio::RadioSliceMut;
+use freya::torin::alignment::Alignment;
+use freya::torin::content::Content;
 use freya::torin::size::Size;
 
 use crate::data::Equipment;
@@ -64,6 +67,50 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdEquipmentElement
 								let mut list = self.list.clone();
 								move |_| _ = list.write().pop()
 							})
+					)
+			)
+			
+			.child(
+				rect()
+					.content(Content::Flex)
+					.cross_align(Alignment::Center)
+					.horizontal()
+					.spacing(5.0)
+					.width(Size::flex(1.0))
+					
+					.child(
+						label()
+							.text(t!("cofd_equipmentName"))
+							.text_align(TextAlign::Center)
+							.width(Size::flex(1.0))
+					)
+					
+					.child(
+						label()
+							.text(t!("cofd_equipmentDurability"))
+							.text_align(TextAlign::Center)
+							.width(Size::flex(0.25))
+					)
+					
+					.child(
+						label()
+							.text(t!("cofd_equipmentStructure"))
+							.text_align(TextAlign::Center)
+							.width(Size::flex(0.25))
+					)
+					
+					.child(
+						label()
+							.text(t!("cofd_equipmentSize"))
+							.text_align(TextAlign::Center)
+							.width(Size::flex(0.25))
+					)
+					
+					.child(
+						label()
+							.text(t!("cofd_equipmentCost"))
+							.text_align(TextAlign::Center)
+							.width(Size::flex(0.25))
 					)
 			)
 			

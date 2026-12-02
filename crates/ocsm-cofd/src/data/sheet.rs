@@ -2,7 +2,7 @@ use data::stateful::StatefulValue;
 use data::traits::CharacterSheet;
 use serde::{Deserialize, Serialize};
 use crate::data::attributes::CofdAttributes;
-use crate::data::items::{Equipment, Weapon};
+use crate::data::items::Inventory;
 use crate::data::merit::Merit;
 use crate::data::skills::{CofdSkills, Specialty};
 
@@ -17,12 +17,12 @@ pub struct CofdSheet
 	pub chronicle: String,
 	pub concept: String,
 	pub conditions: Vec<String>,
-	pub equipment: Vec<Equipment>,
 	pub experience: u64,
 	pub faction: String,
 	pub group: String,
 	pub health: StatefulValue,
 	pub integrity: u64,
+	pub inventory: Inventory,
 	pub merits: Vec<Merit>,
 	pub name: String,
 	pub player: String,
@@ -31,7 +31,6 @@ pub struct CofdSheet
 	pub specialties: Vec<Specialty>,
 	pub vice: String,
 	pub virtue: String,
-	pub weapons: Vec<Weapon>,
 	pub willpower: u64,
 }
 
@@ -51,12 +50,12 @@ impl Default for CofdSheet
 			chronicle: Default::default(),
 			concept: Default::default(),
 			conditions: Default::default(),
-			equipment: Default::default(),
 			experience: Default::default(),
 			faction: Default::default(),
 			group: Default::default(),
 			health: Default::default(),
 			integrity: 7,
+			inventory: Default::default(),
 			merits: Default::default(),
 			name: Default::default(),
 			player: Default::default(),
@@ -65,7 +64,6 @@ impl Default for CofdSheet
 			specialties: Default::default(),
 			vice: Default::default(),
 			virtue: Default::default(),
-			weapons: Default::default(),
 			willpower: Default::default(),
 		};
 	}

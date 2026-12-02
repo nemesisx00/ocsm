@@ -1,3 +1,4 @@
+use components::input::NumericInput;
 use data::game::GameSystem;
 use data::traits::CharacterSheet;
 use freya::components::Input;
@@ -31,12 +32,12 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdWeaponInput<T>
 			.unwrap_or_default();
 		
 		let clip = use_state(|| weapon.clip.clone());
-		let damage = use_state(|| weapon.damage.clone());
-		let initiative = use_state(|| weapon.initiative.clone());
+		let damage = use_state(|| weapon.damage as i64);
+		let initiative = use_state(|| weapon.initiative);
 		let name = use_state(|| weapon.name.clone());
 		let range = use_state(|| weapon.range.clone());
-		let size = use_state(|| weapon.size.clone());
-		let strength = use_state(|| weapon.strength.clone());
+		let size = use_state(|| weapon.size as i64);
+		let strength = use_state(|| weapon.strength as i64);
 		
 		use_side_effect({
 			let index = self.index;
@@ -47,12 +48,12 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdWeaponInput<T>
 					.find(|(i, _)| *i == index)
 				{
 					wep.clip = clip.read().clone();
-					wep.damage = damage.read().clone();
+					wep.damage = damage() as u64;
 					wep.name = name.read().clone();
-					wep.initiative = initiative.read().clone();
+					wep.initiative = initiative();
 					wep.range = range.read().clone();
-					wep.size = size.read().clone();
-					wep.strength = strength.read().clone();
+					wep.size = size() as u64;
+					wep.strength = strength() as u64;
 				}
 			}
 		});
@@ -71,8 +72,8 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdWeaponInput<T>
 			)
 			
 			.child(
-				Input::new(damage)
-					.placeholder(t!("cofd_weaponsDamage"))
+				NumericInput::new(damage)
+					.min(0)
 					.width(Size::flex(0.19))
 			)
 			
@@ -89,20 +90,19 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdWeaponInput<T>
 			)
 			
 			.child(
-				Input::new(initiative)
-					.placeholder(t!("cofd_weaponsInitiative"))
+				NumericInput::new(initiative)
 					.width(Size::flex(0.18))
 			)
 			
 			.child(
-				Input::new(strength)
-					.placeholder(t!("cofd_weaponsStrength"))
+				NumericInput::new(strength)
+					.min(0)
 					.width(Size::flex(0.18))
 			)
 			
 			.child(
-				Input::new(size)
-					.placeholder(t!("cofd_weaponsSize"))
+				NumericInput::new(size)
+					.min(0)
 					.width(Size::flex(0.12))
 			);
 	}

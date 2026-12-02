@@ -15,7 +15,8 @@ impl Component for NumericInput
 	fn render(&self) -> impl IntoElement
 	{
 		let mut stringValue = use_state(|| self.value.read().to_string());
-		
+
+		let max = self.max;
 		let min = self.min;
 		
 		stringValue.set_if_modified(self.value.read().to_string());
@@ -30,10 +31,10 @@ impl Component for NumericInput
 		
 		return Input::new(stringValue)
 			.on_validate(move |validator: InputValidator| validator.set_valid(match validator.text().parse::<i64>()
-				{
-					Err(_) => false,
-					Ok(num) => min <= num,
-				}))
+			{
+				Err(_) => validator.text().clone() == "-",
+				Ok(num) => min <= num && num <= max,
+			}))
 			.width(self.width.clone());
 	}
 }

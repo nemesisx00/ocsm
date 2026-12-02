@@ -1,3 +1,4 @@
+use components::input::NumericInput;
 use data::game::GameSystem;
 use data::traits::CharacterSheet;
 use freya::components::Input;
@@ -30,11 +31,11 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdEquipmentInput<T
 			.cloned()
 			.unwrap_or_default();
 		
-		let cost = use_state(|| equipment.cost.clone());
-		let durability = use_state(|| equipment.durability.clone());
+		let cost = use_state(|| equipment.cost as i64);
+		let durability = use_state(|| equipment.durability as i64);
 		let name = use_state(|| equipment.name.clone());
-		let size = use_state(|| equipment.size.clone());
-		let structure = use_state(|| equipment.structure.clone());
+		let size = use_state(|| equipment.size as i64);
+		let structure = use_state(|| equipment.structure as i64);
 		
 		use_side_effect({
 			let index = self.index;
@@ -44,14 +45,11 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdEquipmentInput<T
 					.enumerate()
 					.find(|(i, _)| *i == index)
 				{
-					eq.update(&Equipment
-					{
-						cost: cost.read().clone(),
-						durability: durability.read().clone(),
-						name: name.read().clone(),
-						size: size.read().clone(),
-						structure: structure.read().clone(),
-					});
+					eq.cost = cost() as u64;
+					eq.durability = durability() as u64;
+					eq.name = name.read().clone();
+					eq.size = size() as u64;
+					eq.structure = structure() as u64;
 				}
 			}
 		});
@@ -70,26 +68,22 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdEquipmentInput<T
 			)
 			
 			.child(
-				Input::new(durability)
-					.placeholder(t!("cofd_equipmentDurability"))
+				NumericInput::new(durability)
 					.width(Size::flex(0.25))
 			)
 			
 			.child(
-				Input::new(structure)
-					.placeholder(t!("cofd_equipmentStructure"))
+				NumericInput::new(structure)
 					.width(Size::flex(0.25))
 			)
 			
 			.child(
-				Input::new(size)
-					.placeholder(t!("cofd_equipmentSize"))
+				NumericInput::new(size)
 					.width(Size::flex(0.25))
 			)
 			
 			.child(
-				Input::new(cost)
-					.placeholder(t!("cofd_equipmentCost"))
+				NumericInput::new(cost)
 					.width(Size::flex(0.25))
 			);
 	}

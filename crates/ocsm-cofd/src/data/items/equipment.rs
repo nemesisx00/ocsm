@@ -4,11 +4,11 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Ord, Serialize)]
 pub struct Equipment
 {
-	pub cost: String,
-	pub durability: String,
+	pub cost: u64,
+	pub durability: u64,
 	pub name: String,
-	pub size: String,
-	pub structure: String,
+	pub size: u64,
+	pub structure: u64,
 }
 
 impl PartialOrd for Equipment

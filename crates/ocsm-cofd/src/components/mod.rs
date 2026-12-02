@@ -9,7 +9,8 @@ mod traits;
 
 pub use row::DotsRow;
 pub use merits::CofdMeritsElement;
-pub use inventory::{CofdEquipmentElement, CofdWeaponsElement};
+pub use inventory::{CofdEquipmentElement, CofdVehiclesElement,
+	CofdWeaponsElement};
 pub use sheet::CofdSheetElement;
 pub use skills::CofdSpecialtiesElement;
 pub use traits::element::CofdTraitsElement;

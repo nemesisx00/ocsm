@@ -5,12 +5,12 @@ use serde::{Deserialize, Serialize};
 pub struct Weapon
 {
 	pub clip: String,
-	pub damage: String,
-	pub initiative: String,
+	pub damage: u64,
+	pub initiative: i64,
 	pub name: String,
 	pub range: String,
-	pub size: String,
-	pub strength: String,
+	pub size: u64,
+	pub strength: u64,
 }
 
 impl PartialOrd for Weapon
@@ -26,11 +26,11 @@ impl Weapon
 	pub fn update(&mut self, other: &Weapon)
 	{
 		self.clip = other.clip.clone();
-		self.damage = other.damage.clone();
-		self.initiative = other.initiative.clone();
+		self.damage = other.damage;
+		self.initiative = other.initiative;
 		self.name = other.name.clone();
 		self.range = other.range.clone();
-		self.size = other.size.clone();
-		self.strength = other.strength.clone();
+		self.size = other.size;
+		self.strength = other.strength;
 	}
 }

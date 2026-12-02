@@ -16,7 +16,8 @@ use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
 
 use crate::components::details::CofdDetailsElement;
-use crate::components::inventory::{CofdEquipmentElement, CofdWeaponsElement};
+use crate::components::inventory::{CofdEquipmentElement, CofdVehiclesElement,
+	CofdWeaponsElement};
 use crate::components::merits::CofdMeritsElement;
 use crate::components::skills::CofdSpecialtiesElement;
 use crate::components::traits::derived::CofdDerivedTraitsElement;
@@ -46,15 +47,19 @@ impl Component for CofdSheetElement
 		let aspirations = sheet.slice_mut_current(|sheet| &mut sheet.aspirations);
 		let attributes = sheet.slice_mut_current(|sheet| &mut sheet.attributes);
 		let conditions = sheet.slice_mut_current(|sheet| &mut sheet.conditions);
-		let equipment = sheet.slice_mut_current(|sheet| &mut sheet.equipment);
+		let equipment = sheet.slice_mut_current(|sheet| &mut sheet.inventory.equipment);
 		let merits = sheet.slice_mut_current(|sheet| &mut sheet.merits);
+		let miscItems = sheet.slice_mut_current(|sheet| &mut sheet.inventory.miscellaneous);
 		let skills = sheet.slice_mut_current(|sheet| &mut sheet.skills);
 		let specialties = sheet.slice_mut_current(|sheet| &mut sheet.specialties);
-		let weapons = sheet.slice_mut_current(|sheet| &mut sheet.weapons);
+		let vehicles = sheet.slice_mut_current(|sheet| &mut sheet.inventory.vehicles);
+		let weapons = sheet.slice_mut_current(|sheet| &mut sheet.inventory.weapons);
 		
 		let mut currentTab = use_state(|| TabNames::default());
 		
 		let tabButtonWidth = Size::px(175.0);
+		let tabSpacing = 25.0;
+		let bottomSpacerHeight = Size::px(100.0);
 		
 		return rect()
 			.content(Content::Flex)
@@ -136,11 +141,13 @@ impl Component for CofdSheetElement
 						rect()
 							.content(Content::Flex)
 							.horizontal()
-							.spacing(25.0)
+							.spacing(tabSpacing)
 							.width(Size::flex(1.0))
 							
 							.child(CofdDetailsElement::new())
 							.child(CofdDerivedTraitsElement::new())
+							
+							.child(rect().height(bottomSpacerHeight.clone()))
 					)
 			))
 			
@@ -150,11 +157,13 @@ impl Component for CofdSheetElement
 						rect()
 							.content(Content::Flex)
 							.vertical()
-							.spacing(15.0)
+							.spacing(tabSpacing)
 							.width(Size::flex(1.0))
 							
 							.child(StringList::new(t!("cofd_aspirationsLabel"), aspirations))
 							.child(StringList::new(t!("cofd_conditionsLabel"), conditions))
+							
+							.child(rect().height(bottomSpacerHeight.clone()))
 					)
 			))
 			
@@ -164,11 +173,13 @@ impl Component for CofdSheetElement
 						rect()
 							.content(Content::Flex)
 							.vertical()
-							.spacing(15.0)
+							.spacing(tabSpacing)
 							.width(Size::flex(1.0))
 							
 							.child(CofdSpecialtiesElement::new(specialties))
 							.child(CofdMeritsElement::new(merits))
+							
+							.child(rect().height(bottomSpacerHeight.clone()))
 					)
 			))
 			
@@ -178,11 +189,15 @@ impl Component for CofdSheetElement
 						rect()
 							.content(Content::Flex)
 							.vertical()
-							.spacing(15.0)
+							.spacing(tabSpacing)
 							.width(Size::flex(1.0))
 							
 							.child(CofdWeaponsElement::new(weapons))
 							.child(CofdEquipmentElement::new(equipment))
+							.child(CofdVehiclesElement::new(vehicles))
+							.child(StringList::new(t!("cofd_inventoryMiscellaneous"), miscItems))
+							
+							.child(rect().height(bottomSpacerHeight))
 					)
 			))
 			

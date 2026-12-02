@@ -54,6 +54,15 @@ cofd_equipmentName = Name
 cofd_equipmentSize = Size
 cofd_equipmentStructure = Structure
 
+# CofdVehiclesElement
+cofd_vehicleLabel = Vehicles
+cofd_vehicleName = Name
+cofd_vehicleDiceModifier = Dice Modifier
+cofd_vehicleDurability = Durability
+cofd_vehicleStructure = Structure
+cofd_vehicleSize = Size
+cofd_vehicleSpeed = Speed
+
 # CofdWeaponsElement
 cofd_weaponsLabel = Weapons
 
@@ -145,6 +154,7 @@ cofd_tabDetails = Details
 cofd_tabAspirations = Aspirations
 cofd_tabMerits = Merits & Specialties
 cofd_tabInventory = Inventory
+cofd_inventoryMiscellaneous = Miscellaneous
 
 # ----- Changeling: The Lost 2nd Edition -----
 ctl2e_systemLabel = Changeling: The Lost

@@ -1,5 +1,4 @@
-use cofd::data::{CofdAttributes, CofdSkills, Equipment, Merit, Specialty,
-	Weapon};
+use cofd::data::{CofdAttributes, CofdSkills, Inventory, Merit, Specialty};
 use data::stateful::StatefulValue;
 use data::traits::CharacterSheet;
 use serde::{Deserialize, Serialize};
@@ -27,11 +26,11 @@ pub struct Vtr2eSheet
 	pub covenant: String,
 	pub dirge: String,
 	pub disciplines: Vec<Vtr2eDiscipline>,
-	pub equipment: Vec<Equipment>,
 	pub experience: u64,
 	pub mask: String,
 	pub health: StatefulValue,
 	pub humanity: u64,
+	pub inventory: Inventory,
 	pub merits: Vec<Merit>,
 	pub name: String,
 	pub player: String,
@@ -39,7 +38,6 @@ pub struct Vtr2eSheet
 	pub skills: CofdSkills,
 	pub specialties: Vec<Specialty>,
 	pub vitae: u64,
-	pub weapons: Vec<Weapon>,
 	pub willpower: u64,
 }
 
@@ -67,10 +65,10 @@ impl Default for Vtr2eSheet
 			covenant: Default::default(),
 			dirge: Default::default(),
 			disciplines: Default::default(),
-			equipment: Default::default(),
 			experience: Default::default(),
 			health: Default::default(),
 			humanity: 7,
+			inventory: Default::default(),
 			mask: Default::default(),
 			merits: Default::default(),
 			name: Default::default(),
@@ -79,7 +77,6 @@ impl Default for Vtr2eSheet
 			skills: Default::default(),
 			specialties: Default::default(),
 			vitae: Default::default(),
-			weapons: Default::default(),
 			willpower: Default::default(),
 		};
 	}

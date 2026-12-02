@@ -1,5 +1,6 @@
 use cofd::components::{CofdEquipmentElement, CofdMeritsElement,
-	CofdSpecialtiesElement, CofdTraitsElement, CofdWeaponsElement};
+	CofdSpecialtiesElement, CofdTraitsElement, CofdVehiclesElement,
+	CofdWeaponsElement};
 use components::burger::OcsmMenu;
 use components::input::StringList;
 use data::constants::BorderColor;
@@ -47,15 +48,18 @@ impl Component for Vtr2eSheetElement
 		let attributes = sheet.slice_mut_current(|sheet| &mut sheet.attributes);
 		let banes = sheet.slice_mut_current(|sheet| &mut sheet.banes);
 		let conditions = sheet.slice_mut_current(|sheet| &mut sheet.conditions);
-		let equipment = sheet.slice_mut_current(|sheet| &mut sheet.equipment);
+		let equipment = sheet.slice_mut_current(|sheet| &mut sheet.inventory.equipment);
 		let merits = sheet.slice_mut_current(|sheet| &mut sheet.merits);
+		let miscItems = sheet.slice_mut_current(|sheet| &mut sheet.inventory.miscellaneous);
 		let skills = sheet.slice_mut_current(|sheet| &mut sheet.skills);
 		let specialties = sheet.slice_mut_current(|sheet| &mut sheet.specialties);
-		let weapons = sheet.slice_mut_current(|sheet| &mut sheet.weapons);
+		let vehicles = sheet.slice_mut_current(|sheet| &mut sheet.inventory.vehicles);
+		let weapons = sheet.slice_mut_current(|sheet| &mut sheet.inventory.weapons);
 		
 		let mut currentTab = use_state(|| TabNames::default());
 		
 		let tabButtonWidth = Size::px(175.0);
+		let tabSpacing = 25.0;
 		
 		return rect()
 			.content(Content::Flex)
@@ -149,7 +153,7 @@ impl Component for Vtr2eSheetElement
 								rect()
 									.content(Content::Flex)
 									.horizontal()
-									.spacing(25.0)
+									.spacing(tabSpacing)
 									.width(Size::flex(1.0))
 									
 									.child(Vtr2eDetailsElement::new())
@@ -160,7 +164,7 @@ impl Component for Vtr2eSheetElement
 								rect()
 									.content(Content::Flex)
 									.vertical()
-									.spacing(15.0)
+									.spacing(tabSpacing)
 									.width(Size::flex(1.0))
 									
 									.child(StringList::new(t!("cofd_aspirationsLabel"), aspirations))
@@ -172,7 +176,7 @@ impl Component for Vtr2eSheetElement
 								rect()
 									.content(Content::Flex)
 									.vertical()
-									.spacing(15.0)
+									.spacing(tabSpacing)
 									.width(Size::flex(1.0))
 									
 									.child(Vtr2eDisciplinesElement::new())
@@ -182,7 +186,7 @@ impl Component for Vtr2eSheetElement
 								rect()
 									.content(Content::Flex)
 									.vertical()
-									.spacing(15.0)
+									.spacing(tabSpacing)
 									.width(Size::flex(1.0))
 									
 									.child(CofdSpecialtiesElement::new(specialties))
@@ -193,13 +197,17 @@ impl Component for Vtr2eSheetElement
 								rect()
 									.content(Content::Flex)
 									.vertical()
-									.spacing(15.0)
+									.spacing(tabSpacing)
 									.width(Size::flex(1.0))
 									
 									.child(CofdWeaponsElement::new(weapons))
 									.child(CofdEquipmentElement::new(equipment))
+									.child(CofdVehiclesElement::new(vehicles))
+									.child(StringList::new(t!("cofd_inventoryMiscellaneous"), miscItems))
 							))
 					)
+					
+					.child(rect().height(Size::px(100.0)))
 					
 					.child(
 						OcsmMenu::new()
