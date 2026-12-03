@@ -3,16 +3,16 @@ use cofd::components::{CofdEquipmentElement, CofdMeritsElement,
 	CofdWeaponsElement};
 use components::burger::OcsmMenu;
 use components::input::StringList;
-use data::constants::BorderColor;
+use components::separator::Separator;
 use data::game::GameSystem;
 use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
 use freya::elements::extensions::{ChildrenExt, ContainerConstraintsExt,
-	ContainerSizeExt, ContainerWithContentExt, DecorationExt, TextStyleExt};
+	ContainerSizeExt, ContainerWithContentExt, TextStyleExt};
 use freya::elements::label::label;
 use freya::elements::rect::rect;
 use freya::i18n::t;
-use freya::prelude::{Border, BorderAlignment, Component, FontWeight,
-	IntoElement, TextAlign, WritableUtils, use_state};
+use freya::prelude::{Component, FontWeight, IntoElement, TextAlign,
+	WritableUtils, use_state};
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
@@ -20,9 +20,13 @@ use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
 
 use crate::components::details::Vtr2eDetailsElement;
-use crate::components::disciplines::element::Vtr2eDisciplinesElement;
-use crate::components::traits::{Vtr2eDerivedTraitsElement, Vtr2eTrackersElement};
-use crate::data::Vtr2eSheet;
+use crate::components::devotions::element::Vtr2eDevotionsElement;
+use crate::components::disciplines::custom::element::CustomDisciplinesElement;
+use crate::components::disciplines::element::DisciplinesElement;
+use crate::components::rituals::miracles::element::ThebanMiraclesElement;
+use crate::components::rituals::rites::element::CruacRitesElement;
+use crate::components::traits::{DerivedTraitsElement, TrackersElement};
+use crate::data::{DisciplineNames, Vtr2eSheet};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 enum TabNames
@@ -86,20 +90,11 @@ impl Component for Vtr2eSheetElement
 							.child(CofdTraitsElement::new(
 								attributes,
 								skills,
-								Vtr2eTrackersElement::new(),
+								TrackersElement::new(),
 								sheet.read().traitMax())
 							)
 							
-							.child(
-								rect()
-									.border(Some(Border::new()
-										.alignment(BorderAlignment::Center)
-										.fill(BorderColor)
-										.width(0.25)
-									))
-									.height(Size::px(1.0))
-									.width(Size::flex(1.0))
-							)
+							.child(Separator::new().width(Size::flex(1.0)))
 				
 							.child(
 								rect()
@@ -157,7 +152,7 @@ impl Component for Vtr2eSheetElement
 									.width(Size::flex(1.0))
 									
 									.child(Vtr2eDetailsElement::new())
-									.child(Vtr2eDerivedTraitsElement::new())
+									.child(DerivedTraitsElement::new())
 							))
 							
 							.maybe_child((TabNames::Aspirations == currentTab()).then(||
@@ -179,7 +174,22 @@ impl Component for Vtr2eSheetElement
 									.spacing(tabSpacing)
 									.width(Size::flex(1.0))
 									
-									.child(Vtr2eDisciplinesElement::new())
+									.child(DisciplinesElement::new())
+									.child(Separator::new().width(Size::flex(1.0)))
+									.child(CustomDisciplinesElement::new())
+									.child(Separator::new().width(Size::flex(1.0)))
+									.child(Vtr2eDevotionsElement::new())
+									.child(Separator::new().width(Size::flex(1.0)))
+									
+									.maybe_child(sheet.read().disciplines.iter()
+										.find(|d| d.name == DisciplineNames::Crúac && d.value > 0)
+										.is_some()
+										.then(|| CruacRitesElement::new()))
+									
+									.maybe_child(sheet.read().disciplines.iter()
+										.find(|d| d.name == DisciplineNames::ThebanSorcery && d.value > 0)
+										.is_some()
+										.then(|| ThebanMiraclesElement::new()))
 							))
 							
 							.maybe_child((TabNames::Merits == currentTab()).then(||

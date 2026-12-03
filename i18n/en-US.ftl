@@ -168,6 +168,13 @@ vtr2e_systemLabel = Vampire: The Requiem 2e
 # Vtr2eBanesElement
 vtr2e_banesLabel = Banes
 
+# Vtr2eCustomDisciplinesElement
+vtr2e_customDisciplinesLabel = Custom Disciplines
+
+# Vtr2eCustomDisciplineInput
+vtr2e_customDisciplineName = Name
+vtr2e_customDisciplineDescription = Description
+
 # Vtr2eDetailsElement
 vtr2e_detailsBloodline = Bloodline
 vtr2e_detailsCharacterName = Name
@@ -190,7 +197,29 @@ vtr2e_traitsInitiative = Initiative Mod
 vtr2e_traitsSize = Size
 vtr2e_traitsSpeed = Speed
 
-# CofdTrackersElement
+# Vtr2eDevotionsElement
+vtr2e_devotionsLabel = Devotions
+vtr2e_devotionName = Name
+vtr2e_devotionCost = Cost
+vtr2e_devotionDescription = Description
+vtr2e_devotionResult = Result
+
+# Vtr2eMiraclesElement
+vtr2e_miraclesLabel = Theban Miracles
+vtr2e_ritualSacrament = Sacrament
+
+# Vtr2eRequiredElement
+vtr2e_devotionsRequiredLabel = Required Disciplines
+
+# Vtr2eRitesElement
+vtr2e_ritesLabel = Crúac Rites
+vtr2e_ritualContested = Contested Roll
+vtr2e_ritualDescription = Description
+vtr2e_ritualLevel = Level
+vtr2e_ritualName = Name
+vtr2e_ritualTargetSuccesses = Target Successes
+
+# Vtr2eTrackersElement
 vtr2e_bloodPotency = Blood Potency
 vtr2e_health = Health
 vtr2e_humanity = Humanity

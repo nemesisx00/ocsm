@@ -18,9 +18,9 @@ use freya::torin::size::Size;
 use crate::data::Vtr2eSheet;
 
 #[derive(Clone, PartialEq)]
-pub struct Vtr2eDerivedTraitsElement;
+pub struct DerivedTraitsElement;
 
-impl Component for Vtr2eDerivedTraitsElement
+impl Component for DerivedTraitsElement
 {
 	fn render(&self) -> impl IntoElement
 	{
@@ -141,7 +141,7 @@ impl Component for Vtr2eDerivedTraitsElement
 	}
 }
 
-impl Vtr2eDerivedTraitsElement
+impl DerivedTraitsElement
 {
 	pub fn new() -> Self
 	{

@@ -4,8 +4,8 @@ use data::traits::CharacterSheet;
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 
-use crate::data::{Vtr2eDiscipline, Vtr2eDisciplineNames};
-use super::FeedingTarget;
+use super::{FeedingTarget, CruacRite, CustomDiscipline, Devotion,
+	Discipline, DisciplineNames, ThebanMiracle};
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Vtr2eSheet
@@ -24,16 +24,20 @@ pub struct Vtr2eSheet
 	pub concept: String,
 	pub conditions: Vec<String>,
 	pub covenant: String,
+	pub customDisciplines: Vec<CustomDiscipline>,
+	pub devotions: Vec<Devotion>,
 	pub dirge: String,
-	pub disciplines: Vec<Vtr2eDiscipline>,
+	pub disciplines: Vec<Discipline>,
 	pub experience: u64,
 	pub mask: String,
+	pub merits: Vec<Merit>,
+	pub miracles: Vec<ThebanMiracle>,
 	pub health: StatefulValue,
 	pub humanity: u64,
 	pub inventory: Inventory,
-	pub merits: Vec<Merit>,
 	pub name: String,
 	pub player: String,
+	pub rites: Vec<CruacRite>,
 	pub size: u64,
 	pub skills: CofdSkills,
 	pub specialties: Vec<Specialty>,
@@ -63,6 +67,8 @@ impl Default for Vtr2eSheet
 			concept: Default::default(),
 			conditions: Default::default(),
 			covenant: Default::default(),
+			customDisciplines: Default::default(),
+			devotions: Default::default(),
 			dirge: Default::default(),
 			disciplines: Default::default(),
 			experience: Default::default(),
@@ -71,8 +77,10 @@ impl Default for Vtr2eSheet
 			inventory: Default::default(),
 			mask: Default::default(),
 			merits: Default::default(),
+			miracles: Default::default(),
 			name: Default::default(),
 			player: Default::default(),
+			rites: Default::default(),
 			size: 5,
 			skills: Default::default(),
 			specialties: Default::default(),
@@ -93,7 +101,7 @@ impl Vtr2eSheet
 				false => self.attributes.dexterity,
 			}
 			+ self.disciplines.iter()
-				.find(|d| d.name == Vtr2eDisciplineNames::Celerity)
+				.find(|d| d.name == DisciplineNames::Celerity)
 				.map(|d| d.value)
 				.unwrap_or_default();
 	}
@@ -108,7 +116,7 @@ impl Vtr2eSheet
 		return self.size
 			+ self.attributes.stamina
 			+ self.disciplines.iter()
-				.find(|d| d.name == Vtr2eDisciplineNames::Resilience)
+				.find(|d| d.name == DisciplineNames::Resilience)
 				.map(|d| d.value)
 				.unwrap_or_default();
 	}
@@ -190,8 +198,7 @@ impl Vtr2eSheet
 		let mut disciplines = vec![];
 		
 		// Only keep one instance for each "official" discipline
-		for name in Vtr2eDisciplineNames::iter()
-			.filter(|dn| dn != &Vtr2eDisciplineNames::Custom)
+		for name in DisciplineNames::iter()
 		{
 			if let Some(d) = self.disciplines.iter()
 				.find(|d| d.name == name)
@@ -199,14 +206,6 @@ impl Vtr2eSheet
 			{
 				disciplines.push(d);
 			}
-		}
-		
-		// Keep all the custom disciplines
-		for d in self.disciplines.iter()
-			.filter(|d| d.name == Vtr2eDisciplineNames::Custom)
-			.cloned()
-		{
-			disciplines.push(d);
 		}
 		
 		self.disciplines = disciplines;

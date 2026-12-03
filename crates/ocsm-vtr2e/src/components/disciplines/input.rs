@@ -1,7 +1,7 @@
 use components::stateful::StatefulTrack;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
-use freya::components::{Input, MenuItem, ScrollView, Select,
+use freya::components::{MenuItem, ScrollView, Select,
 	SelectThemePartialExt};
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
@@ -14,16 +14,16 @@ use freya::torin::content::Content;
 use freya::torin::size::Size;
 use strum::IntoEnumIterator;
 
-use crate::data::{Vtr2eDisciplineNames, Vtr2eSheet};
+use crate::data::{DisciplineNames, Vtr2eSheet};
 
 #[derive(Clone, PartialEq)]
-pub struct Vtr2eDisciplineInput
+pub struct DisciplineInput
 {
 	index: usize,
 	key: DiffKey,
 }
 
-impl Component for Vtr2eDisciplineInput
+impl Component for DisciplineInput
 {
 	fn render(&self) -> impl IntoElement
 	{
@@ -33,7 +33,6 @@ impl Component for Vtr2eDisciplineInput
 			.cloned()
 			.unwrap_or_default();
 		
-		let description = use_state(|| discipline.description.clone());
 		let mut name = use_state(|| discipline.name);
 		let value = use_state(|| StatefulValue::from(discipline.value));
 		
@@ -42,8 +41,8 @@ impl Component for Vtr2eDisciplineInput
 			.filter(|dn| dn != &name())
 			.collect::<Vec<_>>();
 		
-		let disciplineNames = use_hook(|| Vtr2eDisciplineNames::iter()
-			.filter(|dn| dn == &Vtr2eDisciplineNames::Custom || !usedDisciplineNames.contains(dn))
+		let disciplineNames = use_hook(|| DisciplineNames::iter()
+			.filter(|dn| !usedDisciplineNames.contains(dn))
 			.map(|dn| dn.as_ref().to_string())
 			.collect::<Vec<String>>());
 		
@@ -56,13 +55,10 @@ impl Component for Vtr2eDisciplineInput
 		
 		use_side_effect({
 			let index = self.index;
-			move || {
-				if let Some(discipline) = sheet.write().disciplines.get_mut(index)
-				{
-					discipline.description = description.read().clone();
-					discipline.name = name();
-					discipline.value = value().one;
-				}
+			move || if let Some(discipline) = sheet.write().disciplines.get_mut(index)
+			{
+				discipline.name = name();
+				discipline.value = value().one;
 			}
 		});
 		
@@ -70,8 +66,7 @@ impl Component for Vtr2eDisciplineInput
 			.content(Content::Flex)
 			.cross_align(Alignment::Center)
 			.horizontal()
-			.spacing(5.0)
-			.width(Size::flex(1.0))
+			.width(Size::percent(33.0))
 			
 			.child(
 				Select::new()
@@ -90,7 +85,7 @@ impl Component for Vtr2eDisciplineInput
 										let theDisciplineName = dn.clone();
 										move |_| {
 											selected.set(i);
-											if let Some(disciplineName) = Vtr2eDisciplineNames::iter()
+											if let Some(disciplineName) = DisciplineNames::iter()
 												.find(|v| v.as_ref() == &theDisciplineName)
 											{
 												name.set(disciplineName);
@@ -107,17 +102,12 @@ impl Component for Vtr2eDisciplineInput
 				StatefulTrack::new(value)
 					.mode(StatefulMode::CircleOne)
 					.rowMainAlign(Alignment::Center)
-					.width(Size::flex(0.2))
-			)
-			
-			.child(
-				Input::new(description)
-					.width(Size::flex(1.0))
+					.width(Size::px(125.0))
 			)
 	}
 }
 
-impl KeyExt for Vtr2eDisciplineInput
+impl KeyExt for DisciplineInput
 {
 	fn key_mut(&mut self) -> &mut DiffKey
 	{
@@ -125,7 +115,7 @@ impl KeyExt for Vtr2eDisciplineInput
 	}
 }
 
-impl Vtr2eDisciplineInput
+impl DisciplineInput
 {
 	pub fn new(index: impl Into<usize>) -> Self
 	{

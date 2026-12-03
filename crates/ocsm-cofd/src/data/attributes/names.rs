@@ -1,6 +1,9 @@
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, Hash, PartialEq, Serialize)]
 pub enum CofdAttributeNames
 {
+	#[default]
 	Composure,
 	Dexterity,
 	Intelligence,

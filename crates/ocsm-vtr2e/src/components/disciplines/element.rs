@@ -7,21 +7,23 @@ use freya::i18n::t;
 use freya::icons::lucide;
 use freya::prelude::{Component, IntoElement};
 use freya::radio::use_radio;
+use freya::torin::content::Content;
 use freya::torin::size::Size;
 
-use crate::components::disciplines::input::Vtr2eDisciplineInput;
 use crate::data::Vtr2eSheet;
+use super::input::DisciplineInput;
 
 #[derive(Clone, PartialEq)]
-pub struct Vtr2eDisciplinesElement;
+pub struct DisciplinesElement;
 
-impl Component for Vtr2eDisciplinesElement
+impl Component for DisciplinesElement
 {
 	fn render(&self) -> impl IntoElement
 	{
 		let sheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
 		
 		return rect()
+			.content(Content::Flex)
 			.spacing(5.0)
 			.vertical()
 			.width(Size::flex(1.0))
@@ -59,18 +61,24 @@ impl Component for Vtr2eDisciplinesElement
 							})
 					)
 			)
-			
-			.children(
-				sheet.read().disciplines
-					.iter()
-					.enumerate()
-					.map(|(i, _)| Vtr2eDisciplineInput::new(i)
-						.key(i))
+
+			.child(
+				rect()
+					.content(Content::wrap_spacing(10.0))
+					.horizontal()
+					.width(Size::flex(1.0))
+					
+					.children(
+						sheet.read().disciplines
+						.iter()
+						.enumerate()
+						.map(|(i, _)| DisciplineInput::new(i).key(i))
+					)
 			);
 	}
 }
 
-impl Vtr2eDisciplinesElement
+impl DisciplinesElement
 {
 	pub fn new() -> Self
 	{
