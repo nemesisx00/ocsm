@@ -2,8 +2,10 @@ name: Rust Build Test
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
     paths-ignore:
+      - '.github/workflows/release.yml'
       - '.editorconfig'
       - '.gitignore'
       - 'CODE_OF_CONDUCT.md'
@@ -11,7 +13,8 @@ on:
       - 'LICENSE'
       - 'README.md'
   pull_request:
-    branches: [ "main" ]
+    branches:
+      - main
   workflow_dispatch:
 
 env:
