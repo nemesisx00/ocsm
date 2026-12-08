@@ -1,4 +1,4 @@
-name: Rust Build Test
+name: Generate Release
 
 on:
   push:
@@ -37,6 +37,9 @@ jobs:
         curl -SL https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o appimagetool
         chmod +x appimagetool
         echo "$PWD" >> $GITHUB_PATH
+    
+    - name: Install cargo-appimage
+      run: cargo install cargo-appimage
     
     - name: Generate AppImage
       run: cargo appimage
