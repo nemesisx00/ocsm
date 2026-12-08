@@ -4,7 +4,7 @@ description = "A free, open source desktop application for managing TTRPG charac
 edition = "2024"
 name = "ocsm"
 publish = false
-version = "0.1.0"
+version = "0.2.0"
 
 [package.metadata.appimage]
 #assets = [ "assets" ]
@@ -47,10 +47,10 @@ members = [
 ]
 
 [workspace.dependencies]
-cofd = { package="ocsm-cofd", path = "crates/ocsm-cofd", version = "0.1.0" }
-components = { package="ocsm-components", path = "crates/ocsm-components", version = "0.1.0" }
-data = { package="ocsm-data", path = "crates/ocsm-data", version = "0.1.0" }
-vtr2e = { package="ocsm-vtr2e", path = "crates/ocsm-vtr2e", version = "0.1.0" }
+cofd = { package = "ocsm-cofd", path = "crates/ocsm-cofd", version = "0.2.0" }
+components = { package = "ocsm-components", path = "crates/ocsm-components", version = "0.2.0" }
+data = { package = "ocsm-data", path = "crates/ocsm-data", version = "0.2.0" }
+vtr2e = { package = "ocsm-vtr2e", path = "crates/ocsm-vtr2e", version = "0.2.0" }
 
 anyhow = "1"
 bytes = "1"
