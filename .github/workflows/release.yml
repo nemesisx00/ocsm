@@ -1,0 +1,54 @@
+name: Rust Build Test
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        toolchain:
+          - stable
+    
+    steps:
+    - uses: actions/checkout@v7
+    
+    - name: Install Dependencies
+      run: |
+        sudo apt update
+        sudo apt install build-essential libssl-dev pkg-config cmake libclang-dev libudev-dev libasound2-dev liblzma-dev libfontconfig1-dev libfreetype6-dev libegl1-mesa-dev libgl1-mesa-dev libgles2-mesa-dev libwayland-dev
+    
+    - name: Update Rust
+      run: |
+        rustup update ${{ matrix.toolchain }}
+        rustup default ${{ matrix.toolchain }}
+    
+    - name: Get appimagetool
+      run: |
+        curl -SL https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o appimagetool
+        chmod +x appimagetool
+        echo "$PWD" >> $GITHUB_PATH
+    
+    - name: Generate AppImage
+      run: cargo appimage
+    
+    - name: Prepare Release
+      run: |
+        mv target/appimage/ocsm.AppImage target/appimage/ocsm-${{ github.ref_name }}-x86_64.AppImage
+    
+    - name: Release
+      uses: softprops/action-gh-release@v3
+      if: github.ref_type == 'tag'
+      with:
+        working_directory: target/appimage
+        files: |
+          ocsm-${{ github.ref_name }}-x86_64.AppImage
