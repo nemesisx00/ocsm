@@ -3,12 +3,12 @@ use data::game::GameSystem;
 use data::state::AppState;
 use freya::components::{ImageSource, Menu, MenuButton, SvgViewer};
 use freya::elements::extensions::{ChildrenExt, ContainerPositionExt,
-	ContainerSizeExt, ContainerWithContentExt, EffectExt};
+	ContainerSizeExt, ContainerWithContentExt, EffectExt, LayerExt};
 use freya::elements::rect::{Rect, rect};
 use freya::i18n::t;
 use freya::icons::lucide;
-use freya::prelude::{Color, Component, IntoElement, Platform, WinitPlatformExt,
-	WritableUtils, use_state};
+use freya::prelude::{Color, Component, IntoElement, Layer, Platform,
+	WinitPlatformExt, WritableUtils, use_state};
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::position::Position;
@@ -36,6 +36,7 @@ impl Component for OcsmMenu
 		
 		return rect()
 			.cursor(CursorIcon::Pointer)
+			.layer(Layer::Overlay)
 			.position(
 				Position::new_global()
 					.top(15.0)
