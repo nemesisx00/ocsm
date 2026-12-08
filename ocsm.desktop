@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Open Character Sheet Manager
+Exec=ocsm
+Icon=ocsm
+Type=Application
+Categories=Game;
+X-AppImage-Version=0.5.0

@@ -7,9 +7,9 @@ publish = false
 version = "0.2.0"
 
 [package.metadata.appimage]
-#assets = [ "assets" ]
+#assets = []
 desktop_entry = "ocsm.desktop"
-#icon = "assets/icon.png"
+icon = "ocsm.png"
 
 [dependencies]
 cofd = { workspace = true }
