@@ -21,15 +21,24 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        toolchain:
+          - stable
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
     
     - name: Install Dependencies
       run: |
         sudo apt update
-        sudo apt upgrade
-        sudo apt install libegl-dev libfontconfig-dev libfreetype-dev libgl-dev libgles-dev libwayland-dev
+        sudo apt install build-essential libssl-dev pkg-config cmake libclang-dev libudev-dev libasound2-dev liblzma-dev libfontconfig1-dev libfreetype6-dev libegl1-mesa-dev libgl1-mesa-dev libgles2-mesa-dev libwayland-dev
+    
+    - name: Setup Rust
+      run: |
+        rustup update ${{ matrix.toolchain }}
+        rustup default ${{ matrix.toolchain }}
     
     - name: Run tests
       run: cargo test --release --verbose --workspace
