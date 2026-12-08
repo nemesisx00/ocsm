@@ -15,7 +15,11 @@ Open Character Sheet Manager (OCSM) is an open source cross-platform desktop app
 
 &nbsp;
 
-## Table of Contents
+# Downloads
+
+See the [Releases](https://github.com/nemesisx00/ocsm/releases) page to get the latest version.
+
+# Table of Contents
 
 - [What is OCSM?](https://github.com/nemesisx00/ocsm#what-is-ocsm)
 - [What OCSM is Not](https://github.com/nemesisx00/ocsm#what-ocsm-is-not)
@@ -29,11 +33,7 @@ Open Character Sheet Manager (OCSM) is an open source cross-platform desktop app
 
 &nbsp;
 
-----
-
-&nbsp;
-
-## What Is OCSM?
+# What Is OCSM?
 
 OCSM is an application intended to facilitate players' ability to enjoy playing their game of choice by taking (most) of the hassle out of managing their character information. Rather than dealing with bulky PDFs or difficult-to-organize plain text files, you can enter all of the most important information into meticulously crafted and clearly labeled sections on a Sheet specifically designed for your favorite game system. OCSM will handle updating as many of the calculated traits as it can so you can focus on developing the character of your dreams.
 
@@ -41,17 +41,13 @@ It also can facilitate sharing characters, either between players or to keep you
 
 &nbsp;
 
-## What OCSM Is Not
+# What OCSM Is Not
 
 This application is not intended to be a replacement for official game system source material. It's a **Character Sheet** manager, not a game system manager. You will need to enter most, if not all, of the information you want in your sheet yourself. <!-- Though, with the addition of a Metadata layer, you will only need to enter new information once, at which point you will be able to reuse it across all your character sheets in that particular game system. -->
 
 &nbsp;
 
-----
-
-&nbsp;
-
-## Supported & Planned Game Systems
+# Supported & Planned Game Systems
 
 - Chronicles of Darkness
 	- [x] Core Chronicles of Darkness
@@ -76,7 +72,7 @@ This application is not intended to be a replacement for official game system so
 
 &nbsp;
 
-## Why a Character Sheet Manager?
+# Why a Character Sheet Manager?
 
 In my experience, finding a high quality digital character sheet, regardless of format, for any game system is very difficult. Especially if you're looking for a free option. If you are lucky enough to find one for your chosen game system, most of the time they end up being PDFs which, while they can be of exceedingly high visual quality, suffer from the fact that interactive PDFs are clunky at the best of times. Not to mention that PDF is one of the least portable document formats in existence...
 
@@ -84,11 +80,7 @@ Since online communication tools like Discord, among many others, provide access
 
 &nbsp;
 
-----
-
-&nbsp;
-
-## Inside OCSM
+# Inside OCSM
 
 OCSM is built in [Rust](https://rust-lang.org), relying on [Freya](https://freyaui.dev) to draw the GUI. Linux is the target platform but it should be compatible with any platform that [Freya](https://freyaui.dev) also supports.
 
@@ -96,37 +88,67 @@ OCSM is built in [Rust](https://rust-lang.org), relying on [Freya](https://freya
 
 ## Getting Started
 
-OCSM isn't ready for release just yet but you are more than welcome to try it out while I continue to work towards reaching version 1.0.0! Currently, the best way to do that is to compile it yourself. This process is relatively simple but it does require some tools to be installed beforehand.
+If you want to contribute to OCSM, or simply to compile it yourself, the process is relatively simple but does require some tools to be installed beforehand.
 
 #### Requirements
 
 - [Rust](https://rust-lang.org/learn/get-started)
+- [Freya](https://docs.rs/freya/latest/freya/_docs/development_setup/index.html)
 
-Because [Freya](https://freyaui.dev) relies on [Skia](https://skia.org) to actually draw the UI, you may need to install some extra development libraries depending on your environment. The fastest way to find out what it is you are missing is to attempt to compile the project. Either it will compile or it will inform you of what is missing.
+## Compiling, Running, and Testing
 
-#### Compiling, Running, and Testing
+The project is primarily managed via [Cargo](https://doc.rust-lang.org/cargo). If you're new to [Rust](https://rust-lang.org), you should take some time to become more familiar with it.
 
-Now that you've got all the tools you'll need, the next step is to acquire the source code. The easiest way is to use git to clone this repository directly. If you're not sure how to do that, GitHub has provided very detailed instructions here: [Cloning a Repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)
+Open a command line interface and navigate to the project's root directory.
 
-Now you're ready to get to it! Verify that everything is installed correctly by navigating to the folder in a console and entering the following command to build and run the release build of OCSM:
+### Compile
+
+Compile the project's release build with the following command:
+
+```
+cargo build --release
+```
+
+### Test
+
+Run the project's tests by entering the following command:
+
+```
+cargo test --release --workspace
+```
+
+### Run
+
+Run the release build with the following command:
 
 ```
 cargo run --release
 ```
 
-That's it!
+> [!WARNING]
+> At the moment, there is an issue with [Freya](https://freyaui.dev) where running the debug build will result in excessive lag in the UI. The debug build still functions but, for the time being, it is recommended to only run the release build.
 
-Note: At the moment, there is an issue with Freya where running the debug build will result in excessive lag in the UI. It still functions but, for the time being, it is recommended to only run the release build of OCSM.
+### AppImage
 
-If you are so inclined, you can also contribute and submit a Pull Request. If you're new to [Rust](https://rust-lang.org), you should take some time to become more familiar with [Cargo](https://doc.rust-lang.org/cargo) as well.
+In order to generate an AppImage, you will need to install the following tools:
+
+- [appimagetool](https://github.com/AppImage/appimagetool)
+- [cargo-appimage](https://github.com/stratusfearme21/cargo-appimage)
+
+> [!IMPORTANT]
+> [cargo-appimage](https://github.com/stratusfearme21/cargo-appimage) expects the [appimagetool](https://github.com/AppImage/appimagetool) executable to be named explicitly `appimagetool` in the `PATH`.
+
+You can run the following command to generate the AppImage:
+
+```
+cargo appimage
+```
+
+You can find the resulting AppImage in `target/appimage/`.
 
 &nbsp;
 
-----
-
-&nbsp;
-
-## What Inspired Me to Create OCSM?
+# What Inspired Me to Create OCSM?
 
 First, and foremost, this was a learning opportunity for me. Originally, I wanted a project that would push me to explore [Rust](https://rust-lang.org) in greater detail. I am fascinated by the language: its focus on error prevention via strict adherence to deterministic syntax and type safety, built-in code tests, eschewing inheritance altogether, and, perhaps most importantly, its incredibly helpful compiler error messages!
 
