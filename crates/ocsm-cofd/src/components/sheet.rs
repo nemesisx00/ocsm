@@ -1,7 +1,9 @@
 use components::burger::OcsmMenu;
 use components::input::StringList;
 use data::constants::BorderColor;
+use data::enums::DataChannel;
 use data::game::GameSystem;
+use data::io::{loadFromAppData, saveToAppData};
 use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
 use freya::elements::extensions::{ContainerConstraintsExt, ContainerSizeExt,
 	DecorationExt, TextStyleExt};
@@ -9,11 +11,12 @@ use freya::elements::label::label;
 use freya::i18n::t;
 use freya::prelude::{Border, BorderAlignment, ChildrenExt, Component,
 	ContainerWithContentExt, Content, FontWeight, IntoElement, TextAlign,
-	WritableUtils, rect, use_state};
-use freya::radio::use_radio;
+	WritableUtils, rect, use_side_effect, use_state};
+use freya::radio::{use_init_radio_station, use_radio};
 use freya::torin::alignment::Alignment;
 use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
+use tracing::{error, info};
 
 use crate::components::details::CofdDetailsElement;
 use crate::components::inventory::{CofdEquipmentElement, CofdVehiclesElement,
@@ -24,6 +27,7 @@ use crate::components::traits::derived::CofdDerivedTraitsElement;
 use crate::components::traits::element::CofdTraitsElement;
 use crate::components::traits::trackers::CofdTrackersElement;
 use crate::data::CofdSheet;
+use crate::metadata::MetadataContainer;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 enum TabNames
@@ -42,6 +46,17 @@ impl Component for CofdSheetElement
 {
 	fn render(&self) -> impl IntoElement
 	{
+		use_init_radio_station::<MetadataContainer, DataChannel>(|| match loadFromAppData::<MetadataContainer>(MetadataContainer::FileName)
+		{
+			Err(e) => {
+				error!("Error loading Cofd metadata from file: {:?}", e);
+				Default::default()
+			}
+			
+			Ok(container) => container,
+		});
+		
+		let metadata = use_radio::<MetadataContainer, DataChannel>(DataChannel::Metadata);
 		let sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
 		
 		let aspirations = sheet.slice_mut_current(|sheet| &mut sheet.aspirations);
@@ -60,6 +75,15 @@ impl Component for CofdSheetElement
 		let tabButtonWidth = Size::px(175.0);
 		let tabSpacing = 25.0;
 		let bottomSpacerHeight = Size::px(100.0);
+		
+		use_side_effect(move || match saveToAppData::<MetadataContainer>(
+			MetadataContainer::FileName,
+			metadata.read().clone()
+		)
+		{
+			Err(e) => error!("Error saving Cofd metadata to file: {:?}", e),
+			Ok(_) => info!("Saved Cofd metadata to file"),
+		});
 		
 		return rect()
 			.content(Content::Flex)

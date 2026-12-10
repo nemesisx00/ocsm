@@ -175,7 +175,10 @@ pub async fn saveFileChooserAsync() -> Option<PathBuf>
 	return Some(file.path().into());
 }
 
-pub fn saveSheetToFile<T>(saveFile: impl Into<SaveFile<T>>, path: impl Into<PathBuf>) -> Result<()>
+pub fn saveSheetToFile<T>(
+	saveFile: impl Into<SaveFile<T>>,
+	path: impl Into<PathBuf>
+) -> Result<()>
 	where T: CharacterSheet + Serialize
 {
 	let path = path.into();
@@ -216,7 +219,10 @@ fn saveToAppDir<T: Serialize>(
 	return Ok(());
 }
 
-pub fn saveToAppConfig<T: Serialize>(name: impl Into<String>, data: impl Into<T>) -> Result<()>
+pub fn saveToAppConfig<T: Serialize>(
+	name: impl Into<String>,
+	data: impl Into<T>
+) -> Result<()>
 {
 	if let Some(path) = getConfigDir(true)
 	{
@@ -229,7 +235,10 @@ pub fn saveToAppConfig<T: Serialize>(name: impl Into<String>, data: impl Into<T>
 	return Err(anyhow!("Unable to identify the path to the user's config directory"));
 }
 
-pub fn saveToAppData<T: Serialize>(name: impl Into<String>, data: impl Into<T>) -> Result<()>
+pub fn saveToAppData<T: Serialize>(
+	name: impl Into<String>,
+	data: impl Into<T>
+) -> Result<()>
 {
 	if let Some(path) = getDataDir(true)
 	{

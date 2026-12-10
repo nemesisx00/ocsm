@@ -1,9 +1,10 @@
 use freya::{i18n::t, radio::RadioChannel};
 use serde::{Deserialize, Serialize};
+use strum_macros::AsRefStr;
 
 use crate::traits::CharacterSheet;
 
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, Hash, PartialEq, PartialOrd, Ord, Serialize)]
+#[derive(AsRefStr, Clone, Copy, Debug, Default, Deserialize, Eq, Hash, PartialEq, PartialOrd, Ord, Serialize)]
 pub enum GameSystem
 {
 	#[default]
@@ -25,7 +26,7 @@ impl GameSystem
 			GameSystem::Cofd => t!("cofd_systemLabel"),
 			GameSystem::Vtr2e => t!("vtr2e_systemLabel"),
 			
-			_ => String::default(),
+			_ => self.as_ref().to_string(),
 		};
 	}
 }

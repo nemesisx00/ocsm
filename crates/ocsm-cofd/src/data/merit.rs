@@ -8,6 +8,14 @@ pub struct Merit
 	pub dots: u64,
 }
 
+impl ToString for Merit
+{
+	fn to_string(&self) -> String
+	{
+		return self.name.clone();
+	}
+}
+
 impl Merit
 {
 	pub fn update(&mut self, other: &Merit)

@@ -8,6 +8,7 @@ pub enum DataChannel
 {
 	AppConfig,
 	AppState,
+	Metadata,
 }
 
 impl RadioChannel<AppConfig> for DataChannel {}
