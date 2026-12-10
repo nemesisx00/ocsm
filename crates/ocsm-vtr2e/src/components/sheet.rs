@@ -74,9 +74,16 @@ impl Component for Vtr2eSheetElement
 		let cofdMetadata = use_radio::<CofdMetadata, DataChannel>(DataChannel::Metadata);
 		let metadata = use_radio::<Vtr2eMetadata, DataChannel>(DataChannel::Metadata);
 		let sheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
-
+		
+		let cofdEquipment = cofdMetadata.read().equipment.clone();
 		let cofdMerits = cofdMetadata.read().merits.clone();
+		let cofdVehicles = cofdMetadata.read().vehicles.clone();
+		let cofdWeapons = cofdMetadata.read().weapons.clone();
+		
+		let metadataEquipment = metadata.slice_mut_current(|md| &mut md.equipment);
 		let metadataMerits = metadata.slice_mut_current(|md| &mut md.merits);
+		let metadataVehicles = metadata.slice_mut_current(|md| &mut md.vehicles);
+		let metadataWeapons = metadata.slice_mut_current(|md| &mut md.weapons);
 		
 		let aspirations = sheet.slice_mut_current(|sheet| &mut sheet.aspirations);
 		let attributes = sheet.slice_mut_current(|sheet| &mut sheet.attributes);
@@ -94,6 +101,14 @@ impl Component for Vtr2eSheetElement
 		
 		let tabButtonWidth = Size::px(175.0);
 		let tabSpacing = 25.0;
+		
+		let hasCruacRites = sheet.read().disciplines.iter()
+			.find(|d| d.name == DisciplineNames::Crúac && d.value > 0)
+			.is_some();
+		
+		let hasThebanMiracles = sheet.read().disciplines.iter()
+			.find(|d| d.name == DisciplineNames::ThebanSorcery && d.value > 0)
+			.is_some();
 		
 		use_side_effect(move || match saveToAppData::<Vtr2eMetadata>(
 			Vtr2eMetadata::FileName,
@@ -134,7 +149,7 @@ impl Component for Vtr2eSheetElement
 							)
 							
 							.child(Separator::new().width(Size::flex(1.0)))
-				
+							
 							.child(
 								rect()
 									.content(Content::Flex)
@@ -205,7 +220,7 @@ impl Component for Vtr2eSheetElement
 									.child(StringList::new(t!("vtr2e_banesLabel"), banes))
 									.child(StringList::new(t!("cofd_conditionsLabel"), conditions))
 							))
-
+							
 							.maybe_child((TabNames::Disciplines == currentTab()).then(||
 								rect()
 									.content(Content::Flex)
@@ -220,15 +235,13 @@ impl Component for Vtr2eSheetElement
 									.child(Vtr2eDevotionsElement::new())
 									.child(Separator::new().width(Size::flex(1.0)))
 									
-									.maybe_child(sheet.read().disciplines.iter()
-										.find(|d| d.name == DisciplineNames::Crúac && d.value > 0)
-										.is_some()
-										.then(|| CruacRitesElement::new()))
+									.maybe_child(hasCruacRites.then(|| CruacRitesElement::new()))
 									
-									.maybe_child(sheet.read().disciplines.iter()
-										.find(|d| d.name == DisciplineNames::ThebanSorcery && d.value > 0)
-										.is_some()
-										.then(|| ThebanMiraclesElement::new()))
+									.maybe_child((hasCruacRites && hasThebanMiracles).then(||
+										Separator::new().width(Size::flex(1.0))
+									))
+									
+									.maybe_child(hasThebanMiracles.then(|| ThebanMiraclesElement::new()))
 							))
 							
 							.maybe_child((TabNames::Merits == currentTab()).then(||
@@ -249,9 +262,9 @@ impl Component for Vtr2eSheetElement
 									.spacing(tabSpacing)
 									.width(Size::flex(1.0))
 									
-									.child(CofdWeaponsElement::new(weapons))
-									.child(CofdEquipmentElement::new(equipment))
-									.child(CofdVehiclesElement::new(vehicles))
+									.child(CofdWeaponsElement::new(weapons, metadataWeapons, Some(cofdWeapons)))
+									.child(CofdEquipmentElement::new(equipment, metadataEquipment, Some(cofdEquipment)))
+									.child(CofdVehiclesElement::new(vehicles, metadataVehicles, Some(cofdVehicles)))
 									.child(StringList::new(t!("cofd_inventoryMiscellaneous"), miscItems))
 							))
 					)

@@ -59,7 +59,10 @@ impl Component for CofdSheetElement
 		let metadata = use_radio::<CofdMetadata, DataChannel>(DataChannel::Metadata);
 		let sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
 		
+		let metadataEquipment = metadata.slice_mut_current(|md| &mut md.equipment);
 		let metadataMerits = metadata.slice_mut_current(|md| &mut md.merits);
+		let metadataVehicles = metadata.slice_mut_current(|md| &mut md.vehicles);
+		let metadataWeapons = metadata.slice_mut_current(|md| &mut md.weapons);
 		
 		let aspirations = sheet.slice_mut_current(|sheet| &mut sheet.aspirations);
 		let attributes = sheet.slice_mut_current(|sheet| &mut sheet.attributes);
@@ -218,9 +221,9 @@ impl Component for CofdSheetElement
 							.spacing(tabSpacing)
 							.width(Size::flex(1.0))
 							
-							.child(CofdWeaponsElement::new(weapons))
-							.child(CofdEquipmentElement::new(equipment))
-							.child(CofdVehiclesElement::new(vehicles))
+							.child(CofdWeaponsElement::new(weapons, metadataWeapons, None))
+							.child(CofdEquipmentElement::new(equipment, metadataEquipment, None))
+							.child(CofdVehiclesElement::new(vehicles, metadataVehicles, None))
 							.child(StringList::new(t!("cofd_inventoryMiscellaneous"), miscItems))
 							
 							.child(rect().height(bottomSpacerHeight))

@@ -21,6 +21,14 @@ impl PartialOrd for Weapon
 	}
 }
 
+impl ToString for Weapon
+{
+	fn to_string(&self) -> String
+	{
+		return self.name.clone();
+	}
+}
+
 impl Weapon
 {
 	pub fn update(&mut self, other: &Weapon)

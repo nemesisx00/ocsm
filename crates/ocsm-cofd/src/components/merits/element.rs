@@ -22,7 +22,7 @@ pub struct CofdMeritsElement<
 >
 {
 	list: RadioSliceMut<T, Vec<Merit>, GameSystem>,
-	cofdMerits: Option<Vec<Merit>>,
+	cofdMetadata: Option<Vec<Merit>>,
 	metadata: RadioSliceMut<M, Vec<Merit>, DataChannel>,
 }
 
@@ -38,13 +38,13 @@ impl<
 			.into_iter()
 			.enumerate();
 		
-		let selectedMerit = use_state(|| Default::default());
+		let selectedMetadata = use_state(|| Default::default());
 		
-		let mut mergedMerits = self.metadata.read().cloned();
-		if let Some(metadata) = self.cofdMerits.clone()
+		let mut mergedMetadata = self.metadata.read().cloned();
+		if let Some(metadata) = self.cofdMetadata.clone()
 		{
 			let mut temp = metadata;
-			mergedMerits.append(&mut temp);
+			mergedMetadata.append(&mut temp);
 		}
 		
 		return rect()
@@ -88,7 +88,7 @@ impl<
 					)
 			)
 			
-			.maybe_child((!mergedMerits.is_empty()).then(||
+			.maybe_child((!mergedMetadata.is_empty()).then(||
 				rect()
 					.center()
 					.horizontal()
@@ -97,8 +97,8 @@ impl<
 					
 					.child(
 						GenericSelect::new(
-							mergedMerits,
-							selectedMerit
+							mergedMetadata,
+							selectedMetadata
 						)
 					)
 					
@@ -111,7 +111,7 @@ impl<
 							
 							.onPress({
 								let mut list = self.list.clone();
-								move |_| if let Some(merit) = selectedMerit.read().cloned()
+								move |_| if let Some(merit) = selectedMetadata.read().cloned()
 								{
 									list.write().push(merit);
 								}
@@ -137,13 +137,13 @@ impl<
 	pub fn new(
 		merits: impl Into<RadioSliceMut<T, Vec<Merit>, GameSystem>>,
 		metadata: impl Into<RadioSliceMut<M, Vec<Merit>, DataChannel>>,
-		cofdMerits: impl Into<Option<Vec<Merit>>>,
+		cofdMetadata: impl Into<Option<Vec<Merit>>>,
 	) -> Self
 	{
 		return Self
 		{
 			list: merits.into(),
-			cofdMerits: cofdMerits.into(),
+			cofdMetadata: cofdMetadata.into(),
 			metadata: metadata.into(),
 		};
 	}

@@ -20,6 +20,10 @@ menu_newSheet = New
 menu_saveSheet = Save
 menu_quit = Quit
 
+# MetadataContextMenu
+metadata_remove = Remove from Metadata
+metadata_save = Save to Metadata
+
 # ----- Chronicles of Darkness -----
 cofd_systemLabel = Chronicles of Darkness
 

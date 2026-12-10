@@ -10,3 +10,11 @@ pub struct Vehicle
 	pub speed: u64,
 	pub structure: u64,
 }
+
+impl ToString for Vehicle
+{
+	fn to_string(&self) -> String
+	{
+		return self.name.clone();
+	}
+}

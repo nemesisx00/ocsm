@@ -1,17 +1,18 @@
+use components::metadata::MetadataContextMenu;
 use components::stateful::StatefulTrack;
 use data::constants::{BackgroundColor, ButtonBackgroundColor};
 use data::enums::DataChannel;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
 use data::traits::{CharacterSheet, MetadataContainer};
-use freya::components::{ContextMenu, ContextMenuViewer, Input, Menu, MenuButton};
+use freya::components::{ContextMenu, ContextMenuViewer, Input};
 use freya::elements::extensions::{BackgroundExt, ChildrenExt, ContainerExt,
 	ContainerPositionExt, ContainerSizeExt, ContainerWithContentExt, DecorationExt,
 	EventHandlersExt, KeyExt};
 use freya::elements::rect::rect;
 use freya::i18n::t;
-use freya::prelude::{Component, DiffKey, IntoElement, IntoWritableSetter,
-	WritableSetter, WritableUtils, use_side_effect, use_state};
+use freya::prelude::{Component, DiffKey, IntoElement, WritableUtils,
+	use_side_effect, use_state};
 use freya::radio::RadioSliceMut;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
@@ -27,7 +28,7 @@ pub struct CofdMeritInput<
 {
 	index: usize,
 	key: DiffKey,
-	merits: RadioSliceMut<T, Vec<Merit>, GameSystem>,
+	list: RadioSliceMut<T, Vec<Merit>, GameSystem>,
 	metadata: RadioSliceMut<M, Vec<Merit>, DataChannel>,
 }
 
@@ -38,7 +39,7 @@ impl<
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let merit = self.merits.read().get(self.index)
+		let merit = self.list.read().get(self.index)
 			.cloned()
 			.unwrap_or_default();
 		
@@ -54,8 +55,8 @@ impl<
 		
 		use_side_effect({
 			let index = self.index;
-			let mut merits = self.merits.clone();
-			move || if let Some((_, m)) = merits.write().iter_mut()
+			let mut list = self.list.clone();
+			move || if let Some((_, item)) = list.write().iter_mut()
 				.enumerate()
 				.find(|(i, _)| *i == index)
 			{
@@ -65,26 +66,26 @@ impl<
 					true => None,
 				};
 				
-				m.description = desc;
-				m.dots = dots().one;
-				m.name = name.read().clone();
+				item.description = desc;
+				item.dots = dots().one;
+				item.name = name.read().clone();
 			}
 		});
 		
 		use_side_effect({
 			let index = self.index;
-			let merits = self.merits.clone();
+			let list = self.list.clone();
 			let mut metadata = self.metadata.clone();
 			move || {
 				if saveToMetadata()
 				{
-					if let Some(merit) = merits.read()
+					if let Some(item) = list.read()
 						.get(index)
 						.cloned()
 					{
-						if !metadata.read().contains(&merit)
+						if !metadata.read().contains(&item)
 						{
-							metadata.write().push(merit);
+							metadata.write().push(item);
 						}
 					}
 				}
@@ -95,18 +96,18 @@ impl<
 		
 		use_side_effect({
 			let index = self.index;
-			let merits = self.merits.clone();
+			let list = self.list.clone();
 			let mut metadata = self.metadata.clone();
 			move || {
 				if removeFromMetadata()
 				{
-					if let Some(merit) = merits.read()
+					if let Some(item) = list.read()
 						.get(index)
 					{
 						let found = metadata.read().iter()
 							.cloned()
 							.enumerate()
-							.find(|(_, m)| m == merit);
+							.find(|(_, m)| m == item);
 
 						if let Some((i, _)) = found
 						{
@@ -121,19 +122,19 @@ impl<
 		
 		use_side_effect({
 			let index = self.index;
-			let merits = self.merits.clone();
+			let list = self.list.clone();
 			let metadata = self.metadata.clone();
 			move || if contextMenu()
 			{
-				let mut isMetadata = false;
-				if let Some(merit) = merits.read()
+				let mut isAlraedyMetadata = false;
+				if let Some(item) = list.read()
 					.get(index)
 				{
-					isMetadata = metadata.read().contains(&merit);
+					isAlraedyMetadata = metadata.read().contains(&item);
 				}
 				
-				ContextMenu::open(generateContextMenu(
-					isMetadata,
+				ContextMenu::open(MetadataContextMenu::generate(
+					isAlraedyMetadata,
 					removeFromMetadata,
 					saveToMetadata,
 				));
@@ -218,33 +219,8 @@ impl<
 		{
 			index: index.into(),
 			key: DiffKey::default(),
-			merits: merits.into(),
+			list: merits.into(),
 			metadata: metadata.into(),
 		};
 	}
-}
-
-fn generateContextMenu(
-	isMetadata: impl Into<bool>,
-	removeFromMetadata: impl Into<WritableSetter<bool>>,
-	saveToMetadata: impl Into<WritableSetter<bool>>,
-) -> Menu
-{
-	let isMetadata = isMetadata.into();
-	let mut removeFromMetadata = removeFromMetadata.into_writable_setter();
-	let mut saveToMetadata = saveToMetadata.into_writable_setter();
-	
-	return Menu::new()
-		
-		.maybe_child((!isMetadata).then(||
-			MenuButton::new()
-				.on_press(move |_| saveToMetadata.set_if_modified(true))
-				.child("Save to Metadata")
-		))
-		
-		.maybe_child(isMetadata.then(||
-			MenuButton::new()
-				.on_press(move |_| removeFromMetadata.set_if_modified(true))
-				.child("Remove from Metadata")
-		));
 }

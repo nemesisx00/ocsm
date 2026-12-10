@@ -19,6 +19,14 @@ impl PartialOrd for Equipment
 	}
 }
 
+impl ToString for Equipment
+{
+	fn to_string(&self) -> String
+	{
+		return self.name.clone();
+	}
+}
+
 impl Equipment
 {
 	pub fn update(&mut self, other: &Self)
