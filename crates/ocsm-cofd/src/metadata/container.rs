@@ -17,17 +17,4 @@ impl MetadataContainer for CofdMetadata {}
 impl CofdMetadata
 {
 	pub const FileName: &str = "cofd-metadata.json";
-
-	pub fn removeMerit(&mut self, merit: &Merit)
-	{
-		let found = self.merits.iter()
-			.cloned()
-			.enumerate()
-			.find(|(_, m)| m == merit);
-		
-		if let Some((i, _)) = found
-		{
-			self.merits.remove(i);
-		}
-	}
 }
