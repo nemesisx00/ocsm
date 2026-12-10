@@ -2,38 +2,50 @@ use components::buttons::IconButton;
 use components::select::GenericSelect;
 use data::enums::DataChannel;
 use data::game::GameSystem;
-use data::traits::CharacterSheet;
+use data::traits::{CharacterSheet, MetadataContainer};
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::icons::lucide;
 use freya::prelude::{Component, IntoElement, use_state};
-use freya::radio::{RadioSliceMut, use_radio};
+use freya::radio::RadioSliceMut;
 use freya::torin::size::Size;
 
 use crate::data::Merit;
-use crate::metadata::MetadataContainer;
 use super::input::CofdMeritInput;
 
 #[derive(Clone, PartialEq)]
-pub struct CofdMeritsElement<T: CharacterSheet + PartialEq + 'static>
+pub struct CofdMeritsElement<
+	T: CharacterSheet + PartialEq + 'static,
+	M: MetadataContainer + PartialEq + 'static
+>
 {
 	list: RadioSliceMut<T, Vec<Merit>, GameSystem>,
+	cofdMerits: Option<Vec<Merit>>,
+	metadata: RadioSliceMut<M, Vec<Merit>, DataChannel>,
 }
 
-impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritsElement<T>
+impl<
+	T: CharacterSheet + PartialEq + 'static,
+	M: MetadataContainer + PartialEq + 'static
+> Component for CofdMeritsElement<T, M>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let metadata = use_radio::<MetadataContainer, DataChannel>(DataChannel::Metadata);
-		
 		let list = self.list.read()
 			.clone()
 			.into_iter()
 			.enumerate();
 		
 		let selectedMerit = use_state(|| Default::default());
+		
+		let mut mergedMerits = self.metadata.read().cloned();
+		if let Some(metadata) = self.cofdMerits.clone()
+		{
+			let mut temp = metadata;
+			mergedMerits.append(&mut temp);
+		}
 		
 		return rect()
 			.spacing(5.0)
@@ -76,7 +88,7 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritsElement<T>
 					)
 			)
 			
-			.maybe_child((!metadata.read().merits.is_empty()).then(||
+			.maybe_child((!mergedMerits.is_empty()).then(||
 				rect()
 					.center()
 					.horizontal()
@@ -85,7 +97,7 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritsElement<T>
 					
 					.child(
 						GenericSelect::new(
-							metadata.read().merits.clone(),
+							mergedMerits,
 							selectedMerit
 						)
 					)
@@ -108,20 +120,31 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritsElement<T>
 			))
 			
 			.children(list
-				.map(|(i, _)| CofdMeritInput::new(i, self.list.clone()).key(i))
+				.map(|(i, _)| CofdMeritInput::new(
+					i,
+					self.list.clone(),
+					self.metadata.clone(),
+				).key(i))
 			);
 	}
 }
 
-impl<T: CharacterSheet + PartialEq + 'static> CofdMeritsElement<T>
+impl<
+	T: CharacterSheet + PartialEq + 'static,
+	M: MetadataContainer + PartialEq + 'static
+> CofdMeritsElement<T, M>
 {
 	pub fn new(
 		merits: impl Into<RadioSliceMut<T, Vec<Merit>, GameSystem>>,
+		metadata: impl Into<RadioSliceMut<M, Vec<Merit>, DataChannel>>,
+		cofdMerits: impl Into<Option<Vec<Merit>>>,
 	) -> Self
 	{
 		return Self
 		{
 			list: merits.into(),
+			cofdMerits: cofdMerits.into(),
+			metadata: metadata.into(),
 		};
 	}
 }

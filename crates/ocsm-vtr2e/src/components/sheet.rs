@@ -1,10 +1,13 @@
 use cofd::components::{CofdEquipmentElement, CofdMeritsElement,
 	CofdSpecialtiesElement, CofdTraitsElement, CofdVehiclesElement,
 	CofdWeaponsElement};
+use cofd::metadata::CofdMetadata;
 use components::burger::OcsmMenu;
 use components::input::StringList;
 use components::separator::Separator;
+use data::enums::DataChannel;
 use data::game::GameSystem;
+use data::io::{loadFromAppData, saveToAppData};
 use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
 use freya::elements::extensions::{ChildrenExt, ContainerConstraintsExt,
 	ContainerSizeExt, ContainerWithContentExt, TextStyleExt};
@@ -12,12 +15,13 @@ use freya::elements::label::label;
 use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::prelude::{Component, FontWeight, IntoElement, TextAlign,
-	WritableUtils, use_state};
-use freya::radio::use_radio;
+	WritableUtils, use_side_effect, use_state};
+use freya::radio::{use_init_radio_station, use_radio};
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 use freya::winit::window::CursorIcon;
+use tracing::{error, info};
 
 use crate::components::details::Vtr2eDetailsElement;
 use crate::components::devotions::element::Vtr2eDevotionsElement;
@@ -27,6 +31,7 @@ use crate::components::rituals::miracles::element::ThebanMiraclesElement;
 use crate::components::rituals::rites::element::CruacRitesElement;
 use crate::components::traits::{DerivedTraitsElement, TrackersElement};
 use crate::data::{DisciplineNames, Vtr2eSheet};
+use crate::metadata::Vtr2eMetadata;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 enum TabNames
@@ -46,7 +51,32 @@ impl Component for Vtr2eSheetElement
 {
 	fn render(&self) -> impl IntoElement
 	{
+		use_init_radio_station::<CofdMetadata, DataChannel>(|| match loadFromAppData::<CofdMetadata>(CofdMetadata::FileName)
+		{
+			Err(e) => {
+				error!("Error loading Cofd metadata from file: {:?}", e);
+				Default::default()
+			}
+			
+			Ok(container) => container,
+		});
+		
+		use_init_radio_station::<Vtr2eMetadata, DataChannel>(|| match loadFromAppData::<Vtr2eMetadata>(Vtr2eMetadata::FileName)
+		{
+			Err(e) => {
+				error!("Error loading Cofd metadata from file: {:?}", e);
+				Default::default()
+			}
+			
+			Ok(container) => container,
+		});
+
+		let cofdMetadata = use_radio::<CofdMetadata, DataChannel>(DataChannel::Metadata);
+		let metadata = use_radio::<Vtr2eMetadata, DataChannel>(DataChannel::Metadata);
 		let sheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
+
+		let cofdMerits = cofdMetadata.read().merits.clone();
+		let metadataMerits = metadata.slice_mut_current(|md| &mut md.merits);
 		
 		let aspirations = sheet.slice_mut_current(|sheet| &mut sheet.aspirations);
 		let attributes = sheet.slice_mut_current(|sheet| &mut sheet.attributes);
@@ -64,6 +94,15 @@ impl Component for Vtr2eSheetElement
 		
 		let tabButtonWidth = Size::px(175.0);
 		let tabSpacing = 25.0;
+		
+		use_side_effect(move || match saveToAppData::<Vtr2eMetadata>(
+			Vtr2eMetadata::FileName,
+			metadata.read().clone()
+		)
+		{
+			Err(e) => error!("Error saving Vtr2e metadata to file: {:?}", e),
+			Ok(_) => info!("Saved Vtr2e metadata to file"),
+		});
 		
 		return rect()
 			.content(Content::Flex)
@@ -200,7 +239,7 @@ impl Component for Vtr2eSheetElement
 									.width(Size::flex(1.0))
 									
 									.child(CofdSpecialtiesElement::new(specialties))
-									.child(CofdMeritsElement::new(merits))
+									.child(CofdMeritsElement::new(merits, metadataMerits, cofdMerits))
 							))
 							
 							.maybe_child((TabNames::Inventory == currentTab()).then(||

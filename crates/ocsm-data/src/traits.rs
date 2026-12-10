@@ -16,3 +16,5 @@ pub trait CharacterSheet
 		return Ok(serde_json::to_string_pretty(self)?);
 	}
 }
+
+pub trait MetadataContainer {}

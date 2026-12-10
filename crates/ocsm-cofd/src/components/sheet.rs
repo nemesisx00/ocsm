@@ -27,7 +27,7 @@ use crate::components::traits::derived::CofdDerivedTraitsElement;
 use crate::components::traits::element::CofdTraitsElement;
 use crate::components::traits::trackers::CofdTrackersElement;
 use crate::data::CofdSheet;
-use crate::metadata::MetadataContainer;
+use crate::metadata::CofdMetadata;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 enum TabNames
@@ -46,7 +46,7 @@ impl Component for CofdSheetElement
 {
 	fn render(&self) -> impl IntoElement
 	{
-		use_init_radio_station::<MetadataContainer, DataChannel>(|| match loadFromAppData::<MetadataContainer>(MetadataContainer::FileName)
+		use_init_radio_station::<CofdMetadata, DataChannel>(|| match loadFromAppData::<CofdMetadata>(CofdMetadata::FileName)
 		{
 			Err(e) => {
 				error!("Error loading Cofd metadata from file: {:?}", e);
@@ -56,8 +56,10 @@ impl Component for CofdSheetElement
 			Ok(container) => container,
 		});
 		
-		let metadata = use_radio::<MetadataContainer, DataChannel>(DataChannel::Metadata);
+		let metadata = use_radio::<CofdMetadata, DataChannel>(DataChannel::Metadata);
 		let sheet = use_radio::<CofdSheet, GameSystem>(GameSystem::Cofd);
+		
+		let metadataMerits = metadata.slice_mut_current(|md| &mut md.merits);
 		
 		let aspirations = sheet.slice_mut_current(|sheet| &mut sheet.aspirations);
 		let attributes = sheet.slice_mut_current(|sheet| &mut sheet.attributes);
@@ -76,8 +78,8 @@ impl Component for CofdSheetElement
 		let tabSpacing = 25.0;
 		let bottomSpacerHeight = Size::px(100.0);
 		
-		use_side_effect(move || match saveToAppData::<MetadataContainer>(
-			MetadataContainer::FileName,
+		use_side_effect(move || match saveToAppData::<CofdMetadata>(
+			CofdMetadata::FileName,
 			metadata.read().clone()
 		)
 		{
@@ -201,7 +203,7 @@ impl Component for CofdSheetElement
 							.width(Size::flex(1.0))
 							
 							.child(CofdSpecialtiesElement::new(specialties))
-							.child(CofdMeritsElement::new(merits))
+							.child(CofdMeritsElement::new(merits, metadataMerits, None))
 							
 							.child(rect().height(bottomSpacerHeight.clone()))
 					)

@@ -3,7 +3,7 @@ use data::constants::{BackgroundColor, ButtonBackgroundColor};
 use data::enums::DataChannel;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
-use data::traits::CharacterSheet;
+use data::traits::{CharacterSheet, MetadataContainer};
 use freya::components::{ContextMenu, ContextMenuViewer, Input, Menu, MenuButton};
 use freya::elements::extensions::{BackgroundExt, ChildrenExt, ContainerExt,
 	ContainerPositionExt, ContainerSizeExt, ContainerWithContentExt, DecorationExt,
@@ -12,28 +12,32 @@ use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::prelude::{Component, DiffKey, IntoElement, IntoWritableSetter,
 	WritableSetter, WritableUtils, use_side_effect, use_state};
-use freya::radio::{RadioSliceMut, use_radio};
+use freya::radio::RadioSliceMut;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 
 use crate::data::Merit;
-use crate::metadata::MetadataContainer;
 
 #[derive(Clone, PartialEq)]
-pub struct CofdMeritInput<T: CharacterSheet + PartialEq + 'static>
+pub struct CofdMeritInput<
+	T: CharacterSheet + PartialEq + 'static,
+	M: MetadataContainer + PartialEq + 'static
+>
 {
 	index: usize,
 	key: DiffKey,
 	merits: RadioSliceMut<T, Vec<Merit>, GameSystem>,
+	metadata: RadioSliceMut<M, Vec<Merit>, DataChannel>,
 }
 
-impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritInput<T>
+impl<
+	T: CharacterSheet + PartialEq + 'static,
+	M: MetadataContainer + PartialEq + 'static
+> Component for CofdMeritInput<T, M>
 {
 	fn render(&self) -> impl IntoElement
 	{
-		let metadata = use_radio::<MetadataContainer, DataChannel>(DataChannel::Metadata);
-		
 		let merit = self.merits.read().get(self.index)
 			.cloned()
 			.unwrap_or_default();
@@ -70,7 +74,7 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritInput<T>
 		use_side_effect({
 			let index = self.index;
 			let merits = self.merits.clone();
-			let mut metadata = metadata.clone();
+			let mut metadata = self.metadata.clone();
 			move || {
 				if saveToMetadata()
 				{
@@ -78,9 +82,9 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritInput<T>
 						.get(index)
 						.cloned()
 					{
-						if !metadata.read().merits.contains(&merit)
+						if !metadata.read().contains(&merit)
 						{
-							metadata.write().merits.push(merit);
+							metadata.write().push(merit);
 						}
 					}
 				}
@@ -92,14 +96,22 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritInput<T>
 		use_side_effect({
 			let index = self.index;
 			let merits = self.merits.clone();
-			let mut metadata = metadata.clone();
+			let mut metadata = self.metadata.clone();
 			move || {
 				if removeFromMetadata()
 				{
 					if let Some(merit) = merits.read()
 						.get(index)
 					{
-						metadata.write().removeMerit(merit);
+						let found = metadata.read().iter()
+							.cloned()
+							.enumerate()
+							.find(|(_, m)| m == merit);
+
+						if let Some((i, _)) = found
+						{
+							metadata.write().remove(i);
+						}
 					}
 				}
 				
@@ -110,14 +122,14 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritInput<T>
 		use_side_effect({
 			let index = self.index;
 			let merits = self.merits.clone();
-			let metadata = metadata.clone();
+			let metadata = self.metadata.clone();
 			move || if contextMenu()
 			{
 				let mut isMetadata = false;
 				if let Some(merit) = merits.read()
 					.get(index)
 				{
-					isMetadata = metadata.read().merits.contains(&merit);
+					isMetadata = metadata.read().contains(&merit);
 				}
 				
 				ContextMenu::open(generateContextMenu(
@@ -180,7 +192,10 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdMeritInput<T>
 	}
 }
 
-impl<T: CharacterSheet + PartialEq + 'static> KeyExt for CofdMeritInput<T>
+impl<
+	T: CharacterSheet + PartialEq + 'static,
+	M: MetadataContainer + PartialEq + 'static
+> KeyExt for CofdMeritInput<T, M>
 {
 	fn key_mut(&mut self) -> &mut DiffKey
 	{
@@ -188,11 +203,15 @@ impl<T: CharacterSheet + PartialEq + 'static> KeyExt for CofdMeritInput<T>
 	}
 }
 
-impl<T: CharacterSheet + PartialEq + 'static> CofdMeritInput<T>
+impl<
+	T: CharacterSheet + PartialEq + 'static,
+	M: MetadataContainer + PartialEq + 'static
+> CofdMeritInput<T, M>
 {
 	pub fn new(
 		index: impl Into<usize>,
 		merits: impl Into<RadioSliceMut<T, Vec<Merit>, GameSystem>>,
+		metadata: impl Into<RadioSliceMut<M, Vec<Merit>, DataChannel>>,
 	) -> Self
 	{
 		return Self
@@ -200,6 +219,7 @@ impl<T: CharacterSheet + PartialEq + 'static> CofdMeritInput<T>
 			index: index.into(),
 			key: DiffKey::default(),
 			merits: merits.into(),
+			metadata: metadata.into(),
 		};
 	}
 }

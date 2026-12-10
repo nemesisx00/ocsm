@@ -1,3 +1,3 @@
 mod container;
 
-pub use container::MetadataContainer;
+pub use container::CofdMetadata;
