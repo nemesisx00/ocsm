@@ -50,8 +50,7 @@ impl<
 		
 		let mut contextMenu = use_state(|| false);
 		let mut hover = use_state(|| false);
-		let mut removeFromMetadata = use_state(|| false);
-		let mut saveToMetadata = use_state(|| false);
+		let mut updateMetadata = use_state(|| false);
 		
 		use_side_effect({
 			let index = self.index;
@@ -77,46 +76,37 @@ impl<
 			let list = self.list.clone();
 			let mut metadata = self.metadata.clone();
 			move || {
-				if saveToMetadata()
+				if updateMetadata()
 				{
+					let mut isAlreadyMetadata = false;
 					if let Some(item) = list.read()
 						.get(index)
-						.cloned()
 					{
-						if !metadata.read().contains(&item)
+						isAlreadyMetadata = metadata.read().contains(&item);
+					}
+					
+					if let Some(item) = list.read().get(index)
+					{
+						if isAlreadyMetadata
 						{
-							metadata.write().push(item);
+							let found = metadata.read().iter()
+								.cloned()
+								.enumerate()
+								.find(|(_, meta)| meta == item);
+							
+							if let Some((i, _)) = found
+							{
+								metadata.write().remove(i);
+							}
+						}
+						else
+						{
+							metadata.write().push(item.clone());
 						}
 					}
 				}
 				
-				saveToMetadata.set_if_modified(false);
-			}
-		});
-		
-		use_side_effect({
-			let index = self.index;
-			let list = self.list.clone();
-			let mut metadata = self.metadata.clone();
-			move || {
-				if removeFromMetadata()
-				{
-					if let Some(item) = list.read()
-						.get(index)
-					{
-						let found = metadata.read().iter()
-							.cloned()
-							.enumerate()
-							.find(|(_, m)| m == item);
-
-						if let Some((i, _)) = found
-						{
-							metadata.write().remove(i);
-						}
-					}
-				}
-				
-				removeFromMetadata.set_if_modified(false);
+				updateMetadata.set_if_modified(false);
 			}
 		});
 		
@@ -126,17 +116,16 @@ impl<
 			let metadata = self.metadata.clone();
 			move || if contextMenu()
 			{
-				let mut isAlraedyMetadata = false;
+				let mut isAlreadyMetadata = false;
 				if let Some(item) = list.read()
 					.get(index)
 				{
-					isAlraedyMetadata = metadata.read().contains(&item);
+					isAlreadyMetadata = metadata.read().contains(&item);
 				}
 				
 				ContextMenu::open(MetadataContextMenu::generate(
-					isAlraedyMetadata,
-					removeFromMetadata,
-					saveToMetadata,
+					isAlreadyMetadata,
+					updateMetadata,
 				));
 				
 				contextMenu.set_if_modified(false);

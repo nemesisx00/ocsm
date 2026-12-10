@@ -7,12 +7,12 @@ use crate::data::{CruacRite, CustomDiscipline, Devotion, ThebanMiracle};
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 pub struct Vtr2eMetadata
 {
-	pub cruacRites: Vec<CruacRite>,
 	pub devotions: Vec<Devotion>,
 	pub disciplines: Vec<CustomDiscipline>,
 	pub equipment: Vec<Equipment>,
 	pub merits: Vec<Merit>,
-	pub thebanMiracles: Vec<ThebanMiracle>,
+	pub miracles: Vec<ThebanMiracle>,
+	pub rites: Vec<CruacRite>,
 	pub vehicles: Vec<Vehicle>,
 	pub weapons: Vec<Weapon>,
 }

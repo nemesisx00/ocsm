@@ -27,6 +27,14 @@ impl PartialOrd for CustomDiscipline
 	}
 }
 
+impl ToString for CustomDiscipline
+{
+	fn to_string(&self) -> String
+	{
+		return self.name.clone();
+	}
+}
+
 impl CustomDiscipline
 {
 	pub fn new(name: impl Into<String>) -> Self

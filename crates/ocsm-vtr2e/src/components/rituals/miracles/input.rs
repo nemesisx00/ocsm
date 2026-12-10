@@ -1,14 +1,18 @@
 use components::input::NumericInput;
+use components::metadata::MetadataContextMenu;
 use components::stateful::StatefulTrack;
+use data::constants::{BackgroundColor, ButtonBackgroundColor};
+use data::enums::DataChannel;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
-use freya::components::Input;
-use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
-	ContainerWithContentExt, KeyExt, TextStyleExt};
+use freya::components::{ContextMenu, ContextMenuViewer, Input};
+use freya::elements::extensions::{BackgroundExt, ChildrenExt, ContainerExt,
+	ContainerSizeExt, ContainerWithContentExt, DecorationExt, EventHandlersExt,
+	KeyExt, TextStyleExt};
 use freya::elements::label::label;
 use freya::elements::rect::rect;
 use freya::i18n::t;
-use freya::prelude::{Component, DiffKey, IntoElement, TextAlign,
+use freya::prelude::{Component, DiffKey, IntoElement, TextAlign, WritableUtils,
 	use_side_effect, use_state};
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
@@ -16,6 +20,7 @@ use freya::torin::content::Content;
 use freya::torin::size::Size;
 
 use crate::data::Vtr2eSheet;
+use crate::metadata::Vtr2eMetadata;
 
 #[derive(Clone, PartialEq)]
 pub struct ThebanMiracleInput
@@ -28,41 +33,119 @@ impl Component for ThebanMiracleInput
 {
 	fn render(&self) -> impl IntoElement
 	{
+		let metadata = use_radio::<Vtr2eMetadata, DataChannel>(DataChannel::Metadata);
 		let mut sheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
 		
 		let miracle = sheet.read().miracles.get(self.index)
 			.cloned()
 			.unwrap_or_default();
 		
-		let contested = use_state(|| miracle.contested.unwrap_or_default());
+		let contested = use_state(|| miracle.contested.clone().unwrap_or_default());
 		let description = use_state(|| miracle.description.clone());
 		let level = use_state(|| StatefulValue::from(miracle.level));
 		let name = use_state(|| miracle.name.clone());
 		let sacrament = use_state(|| miracle.sacrament.clone());
 		let targetSuccesses = use_state(|| miracle.targetSuccesses as i64);
 		
+		let mut contextMenu = use_state(|| false);
+		let mut hover = use_state(|| false);
+		let mut updateMetadata = use_state(|| false);
+		
 		use_side_effect({
 			let index = self.index;
-			move || if let Some(rite) = sheet.write().miracles.get_mut(index)
+			move || if let Some(miracle) = sheet.write().miracles.get_mut(index)
 			{
-				rite.contested = match contested.read().is_empty()
+				miracle.contested = match contested.read().is_empty()
 				{
-					false => None,
-					true => Some(contested.read().clone()),
+					false => Some(contested.read().clone()),
+					true => None,
 				};
-				rite.description = description.read().clone();
-				rite.level = level().one;
-				rite.name = name.read().clone();
-				rite.targetSuccesses = targetSuccesses() as u64;
+				miracle.description = description.read().clone();
+				miracle.level = level().one;
+				miracle.name = name.read().clone();
+				miracle.sacrament = sacrament.read().clone();
+				miracle.targetSuccesses = targetSuccesses() as u64;
+			}
+		});
+		
+		use_side_effect({
+			let index = self.index;
+			let mut metadata = metadata.clone();
+			let sheet = sheet.clone();
+			move || {
+				if updateMetadata()
+				{
+					let mut isAlreadyMetadata = false;
+					if let Some(item) = sheet.read().miracles
+						.get(index)
+					{
+						isAlreadyMetadata = metadata.read().miracles.contains(&item);
+					}
+					
+					if isAlreadyMetadata
+					{
+						let found = metadata.read().miracles.iter()
+							.cloned()
+							.enumerate()
+							.find(|(_, item)| item == &miracle);
+						
+						if let Some((i, _)) = found
+						{
+							metadata.write().miracles.remove(i);
+						}
+					}
+					else
+					{
+						if let Some(item) = sheet.read().miracles.get(index)
+						{
+							metadata.write().miracles.push(item.clone());
+						}
+					}
+				}
+				
+				updateMetadata.set_if_modified(false);
+			}
+		});
+		
+		use_side_effect({
+			let index = self.index;
+			let metadata = metadata.clone();
+			let sheet = sheet.clone();
+			move || if contextMenu()
+			{
+				let mut isAlreadyMetadata = false;
+				if let Some(item) = sheet.read().miracles
+					.get(index)
+				{
+					isAlreadyMetadata = metadata.read().miracles.contains(&item);
+				}
+				
+				ContextMenu::open(MetadataContextMenu::generate(
+					isAlreadyMetadata,
+					updateMetadata,
+				));
+				
+				contextMenu.set_if_modified(false);
 			}
 		});
 		
 		return rect()
+			.background(match hover()
+			{
+				false => BackgroundColor,
+				true => ButtonBackgroundColor,
+			})
 			.content(Content::Flex)
+			.corner_radius(5.0)
 			.cross_align(Alignment::SpaceBetween)
 			.vertical()
+			.padding(5.0)
 			.spacing(5.0)
 			.width(Size::flex(1.0))
+			
+			.on_pointer_enter(move |_| hover.set_if_modified(true))
+			.on_secondary_down(move |_| contextMenu.set_if_modified(true))
+			.on_pointer_leave(move |_| hover.set_if_modified(false))
 			
 			.child(
 				rect()
@@ -133,6 +216,8 @@ impl Component for ThebanMiracleInput
 					.multiline(true)
 					.width(Size::flex(1.0))
 			)
+			
+			.child(ContextMenuViewer::new())
 	}
 }
 

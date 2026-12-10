@@ -12,36 +12,27 @@ impl MetadataContextMenu
 {
 	pub fn generate(
 		isAlreadyMetadata: impl Into<bool>,
-		removeFromMetadata: impl Into<WritableSetter<bool>>,
-		saveToMetadata: impl Into<WritableSetter<bool>>,
+		updateMetadata: impl Into<WritableSetter<bool>>,
 	) -> Menu
 	{
 		let isAlreadyMetadata = isAlreadyMetadata.into();
-		let mut removeFromMetadata = removeFromMetadata.into();
-		let mut saveToMetadata = saveToMetadata.into();
+		let mut updateMetadata = updateMetadata.into();
 		
 		return Menu::new()
 			
-			.maybe_child((!isAlreadyMetadata).then(||
+			.child(
 				MenuButton::new()
-					.on_press(move |_| saveToMetadata.set_if_modified(true))
+					.on_press(move |_| updateMetadata.set_if_modified(true))
 					.child(
 						label()
-							.text(t!("metadata_save"))
+							.text(match isAlreadyMetadata
+							{
+								false => t!("metadata_save"),
+								true => t!("metadata_remove"),
+							})
 							.text_align(TextAlign::Center)
 							.min_width(Size::px(150.0))
 					)
-			))
-			
-			.maybe_child(isAlreadyMetadata.then(||
-				MenuButton::new()
-					.on_press(move |_| removeFromMetadata.set_if_modified(true))
-					.child(
-						label()
-							.text(t!("metadata_remove"))
-							.text_align(TextAlign::Center)
-							.min_width(Size::px(150.0))
-					)
-			));
+			);
 	}
 }

@@ -10,6 +10,14 @@ pub struct CruacRite
 	pub targetSuccesses: u64,
 }
 
+impl ToString for CruacRite
+{
+	fn to_string(&self) -> String
+	{
+		return self.name.clone();
+	}
+}
+
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 pub struct ThebanMiracle
 {
@@ -19,4 +27,12 @@ pub struct ThebanMiracle
 	pub level: u64,
 	pub sacrament: String,
 	pub targetSuccesses: u64,
+}
+
+impl ToString for ThebanMiracle
+{
+	fn to_string(&self) -> String
+	{
+		return self.name.clone();
+	}
 }

@@ -1,19 +1,24 @@
+use components::metadata::MetadataContextMenu;
 use components::stateful::StatefulTrack;
+use data::constants::{BackgroundColor, ButtonBackgroundColor};
+use data::enums::DataChannel;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
-use freya::components::Input;
-use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
-	ContainerWithContentExt, KeyExt};
+use freya::components::{ContextMenu, Input};
+use freya::elements::extensions::{BackgroundExt, ChildrenExt, ContainerExt,
+	ContainerSizeExt, ContainerWithContentExt, DecorationExt, EventHandlersExt,
+	KeyExt};
 use freya::elements::rect::rect;
 use freya::i18n::t;
-use freya::prelude::{Component, DiffKey, IntoElement, use_side_effect,
-	use_state};
+use freya::prelude::{Component, DiffKey, IntoElement, WritableUtils,
+	use_side_effect, use_state};
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 
 use crate::data::Vtr2eSheet;
+use crate::metadata::Vtr2eMetadata;
 
 #[derive(Clone, PartialEq)]
 pub struct CustomDisciplineInput
@@ -26,6 +31,7 @@ impl Component for CustomDisciplineInput
 {
 	fn render(&self) -> impl IntoElement
 	{
+		let metadata = use_radio::<Vtr2eMetadata, DataChannel>(DataChannel::Metadata);
 		let mut sheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
 		
 		let discipline = sheet.read().customDisciplines.get(self.index)
@@ -35,6 +41,10 @@ impl Component for CustomDisciplineInput
 		let description = use_state(|| discipline.description.clone());
 		let name = use_state(|| discipline.name.clone());
 		let value = use_state(|| StatefulValue::from(discipline.value));
+		
+		let mut contextMenu = use_state(|| false);
+		let mut hover = use_state(|| false);
+		let mut updateMetadata = use_state(|| false);
 		
 		use_side_effect({
 			let index = self.index;
@@ -48,11 +58,83 @@ impl Component for CustomDisciplineInput
 			}
 		});
 		
+		use_side_effect({
+			let index = self.index;
+			let mut metadata = metadata.clone();
+			let sheet = sheet.clone();
+			move || {
+				if updateMetadata()
+				{
+					let mut isAlreadyMetadata = false;
+					if let Some(item) = sheet.read().customDisciplines
+						.get(index)
+					{
+						isAlreadyMetadata = metadata.read().disciplines.contains(&item);
+					}
+					
+					if isAlreadyMetadata
+					{
+						let found = metadata.read().disciplines.iter()
+							.cloned()
+							.enumerate()
+							.find(|(_, d)| d == &discipline);
+						
+						if let Some((i, _)) = found
+						{
+							metadata.write().disciplines.remove(i);
+						}
+					}
+					else
+					{
+						if let Some(item) = sheet.read().customDisciplines.get(index)
+						{
+							metadata.write().disciplines.push(item.clone());
+						}
+					}
+				}
+				
+				updateMetadata.set_if_modified(false);
+			}
+		});
+		
+		use_side_effect({
+			let index = self.index;
+			let metadata = metadata.clone();
+			let sheet = sheet.clone();
+			move || if contextMenu()
+			{
+				let mut isAlreadyMetadata = false;
+				if let Some(item) = sheet.read().devotions
+					.get(index)
+				{
+					isAlreadyMetadata = metadata.read().devotions.contains(&item);
+				}
+				
+				ContextMenu::open(MetadataContextMenu::generate(
+					isAlreadyMetadata,
+					updateMetadata,
+				));
+				
+				contextMenu.set_if_modified(false);
+			}
+		});
+		
 		return rect()
+			.background(match hover()
+			{
+				false => BackgroundColor,
+				true => ButtonBackgroundColor,
+			})
 			.content(Content::Flex)
+			.corner_radius(5.0)
 			.spacing(5.0)
+			.padding(5.0)
 			.vertical()
 			.width(Size::flex(1.0))
+			
+			.on_pointer_enter(move |_| hover.set_if_modified(true))
+			.on_secondary_down(move |_| contextMenu.set_if_modified(true))
+			.on_pointer_leave(move |_| hover.set_if_modified(false))
 
 			.child(
 				rect()

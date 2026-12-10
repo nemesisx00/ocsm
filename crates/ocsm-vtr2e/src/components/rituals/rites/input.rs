@@ -1,14 +1,18 @@
 use components::input::NumericInput;
+use components::metadata::MetadataContextMenu;
 use components::stateful::StatefulTrack;
+use data::constants::{BackgroundColor, ButtonBackgroundColor};
+use data::enums::DataChannel;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
-use freya::components::Input;
-use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
-	ContainerWithContentExt, KeyExt, TextStyleExt};
+use freya::components::{ContextMenu, ContextMenuViewer, Input};
+use freya::elements::extensions::{BackgroundExt, ChildrenExt, ContainerExt,
+	ContainerSizeExt, ContainerWithContentExt, DecorationExt, EventHandlersExt,
+	KeyExt, TextStyleExt};
 use freya::elements::label::label;
 use freya::elements::rect::rect;
 use freya::i18n::t;
-use freya::prelude::{Component, DiffKey, IntoElement, TextAlign,
+use freya::prelude::{Component, DiffKey, IntoElement, TextAlign, WritableUtils,
 	use_side_effect, use_state};
 use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
@@ -16,6 +20,7 @@ use freya::torin::content::Content;
 use freya::torin::size::Size;
 
 use crate::data::Vtr2eSheet;
+use crate::metadata::Vtr2eMetadata;
 
 #[derive(Clone, PartialEq)]
 pub struct CruacRiteInput
@@ -28,17 +33,22 @@ impl Component for CruacRiteInput
 {
 	fn render(&self) -> impl IntoElement
 	{
+		let metadata = use_radio::<Vtr2eMetadata, DataChannel>(DataChannel::Metadata);
 		let mut sheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
 		
 		let rite = sheet.read().rites.get(self.index)
 			.cloned()
 			.unwrap_or_default();
 		
-		let contested = use_state(|| rite.contested.unwrap_or_default());
+		let contested = use_state(|| rite.contested.clone().unwrap_or_default());
 		let description = use_state(|| rite.description.clone());
 		let level = use_state(|| StatefulValue::from(rite.level));
 		let name = use_state(|| rite.name.clone());
 		let targetSuccesses = use_state(|| rite.targetSuccesses as i64);
+		
+		let mut contextMenu = use_state(|| false);
+		let mut hover = use_state(|| false);
+		let mut updateMetadata = use_state(|| false);
 		
 		use_side_effect({
 			let index = self.index;
@@ -46,8 +56,8 @@ impl Component for CruacRiteInput
 			{
 				rite.contested = match contested.read().is_empty()
 				{
-					false => None,
-					true => Some(contested.read().clone()),
+					false => Some(contested.read().clone()),
+					true => None,
 				};
 				rite.description = description.read().clone();
 				rite.level = level().one;
@@ -56,12 +66,84 @@ impl Component for CruacRiteInput
 			}
 		});
 		
+		use_side_effect({
+			let index = self.index;
+			let mut metadata = metadata.clone();
+			let sheet = sheet.clone();
+			move || {
+				if updateMetadata()
+				{
+					let mut isAlreadyMetadata = false;
+					if let Some(item) = sheet.read().rites
+						.get(index)
+					{
+						isAlreadyMetadata = metadata.read().rites.contains(&item);
+					}
+					
+					if isAlreadyMetadata
+					{
+						let found = metadata.read().rites.iter()
+							.cloned()
+							.enumerate()
+							.find(|(_, item)| item == &rite);
+						
+						if let Some((i, _)) = found
+						{
+							metadata.write().rites.remove(i);
+						}
+					}
+					else
+					{
+						if let Some(item) = sheet.read().rites.get(index)
+						{
+							metadata.write().rites.push(item.clone());
+						}
+					}
+				}
+				
+				updateMetadata.set_if_modified(false);
+			}
+		});
+		
+		use_side_effect({
+			let index = self.index;
+			let metadata = metadata.clone();
+			let sheet = sheet.clone();
+			move || if contextMenu()
+			{
+				let mut isAlreadyMetadata = false;
+				if let Some(item) = sheet.read().rites
+					.get(index)
+				{
+					isAlreadyMetadata = metadata.read().rites.contains(&item);
+				}
+				
+				ContextMenu::open(MetadataContextMenu::generate(
+					isAlreadyMetadata,
+					updateMetadata,
+				));
+				
+				contextMenu.set_if_modified(false);
+			}
+		});
+		
 		return rect()
+			.background(match hover()
+			{
+				false => BackgroundColor,
+				true => ButtonBackgroundColor,
+			})
 			.content(Content::Flex)
+			.corner_radius(5.0)
 			.cross_align(Alignment::SpaceBetween)
 			.vertical()
+			.padding(5.0)
 			.spacing(5.0)
 			.width(Size::flex(1.0))
+			
+			.on_pointer_enter(move |_| hover.set_if_modified(true))
+			.on_secondary_down(move |_| contextMenu.set_if_modified(true))
+			.on_pointer_leave(move |_| hover.set_if_modified(false))
 			
 			.child(
 				rect()
@@ -127,6 +209,8 @@ impl Component for CruacRiteInput
 					.placeholder(t!("vtr2e_ritualDescription"))
 					.width(Size::flex(1.0))
 			)
+			
+			.child(ContextMenuViewer::new())
 	}
 }
 

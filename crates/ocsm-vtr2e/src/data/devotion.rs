@@ -14,3 +14,11 @@ pub struct Devotion
 	pub name: String,
 	pub result: String,
 }
+
+impl ToString for Devotion
+{
+	fn to_string(&self) -> String
+	{
+		return self.name.clone();
+	}
+}
