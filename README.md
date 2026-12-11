@@ -138,13 +138,13 @@ In order to generate an AppImage, you will need to install the following tools:
 > [!IMPORTANT]
 > [cargo-appimage](https://github.com/stratusfearme21/cargo-appimage) expects the [appimagetool](https://github.com/AppImage/appimagetool) executable to be named explicitly `appimagetool` in the `PATH`.
 
-You can run the following command to generate the AppImage:
+Generate the AppImage with the following command:
 
 ```
 cargo appimage
 ```
 
-You can find the resulting AppImage in `target/appimage/`.
+Find the resulting AppImage in `target/appimage/`.
 
 &nbsp;
 
