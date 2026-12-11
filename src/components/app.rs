@@ -9,12 +9,12 @@ use data::game::GameSystem;
 use data::io::{loadFileChooser, loadFromAppConfig, loadFromAppData,
 	loadFromFile, saveFileChooser, saveToAppData};
 use data::state::{AppState, AppStateFileName};
-use freya::elements::extensions::BackgroundExt;
+use freya::elements::extensions::{BackgroundExt, EventHandlersExt};
 use freya::i18n::{I18nConfig, Locale, langid, use_init_i18n};
 use freya::prelude::{App, ButtonLayoutThemePreference, ChildrenExt, ColorsSheet,
-	ContainerExt, ContainerSizeExt, ContainerWithContentExt, Content, Gaps,
-	IntoElement, Preference, Size, Theme, dark_theme, rect,
-	use_hook, use_init_theme, use_side_effect};
+	ContainerExt, ContainerSizeExt, ContainerWithContentExt, Content, Event,
+	Gaps, IntoElement, Key, KeyboardEventData, NamedKey, Preference, Size,
+	Theme, dark_theme, rect, use_hook, use_init_theme, use_side_effect};
 use freya::radio::{Radio, use_init_radio_station, use_radio};
 use tracing::{error, info, warn};
 use vtr2e::components::Vtr2eSheetElement;
@@ -22,7 +22,7 @@ use vtr2e::data::Vtr2eSheet;
 use vtr2e::io::{loadVtr2eSheet, saveVtr2eSheet};
 
 use crate::state::SheetData;
-use super::{ConfigElement, HomeElement, NewSheetElement};
+use super::{AboutElement, ConfigElement, HomeElement, NewSheetElement};
 
 #[derive(Clone, PartialEq)]
 pub struct OcsmApp;
@@ -71,7 +71,7 @@ impl App for OcsmApp
 		use_init_radio_station::<CofdSheet, GameSystem>(Default::default);
 		use_init_radio_station::<Vtr2eSheet, GameSystem>(Default::default);
 		
-		let appState = use_radio::<AppState, DataChannel>(DataChannel::AppState);
+		let mut appState = use_radio::<AppState, DataChannel>(DataChannel::AppState);
 		
 		let sheetData = SheetData
 		{
@@ -112,11 +112,26 @@ impl App for OcsmApp
 			.color(TextColor)
 			.content(Content::Flex)
 			.expanded()
-			.padding(Gaps::new_all(15.0))
+			.padding(15.0)
 			.spacing(10.0)
 			.vertical()
 			
-			.child(element);
+			.on_global_key_up(move |e: Event<KeyboardEventData>| {
+				if e.key == Key::Named(NamedKey::F1) && !appState.read().showAbout
+				{
+					appState.write().showAbout = true;
+				}
+				else if e.key == Key::Named(NamedKey::Escape) && appState.read().showAbout
+				{
+					appState.write().showAbout = false;
+				}
+			})
+			
+			.child(element)
+			
+			.maybe_child(appState.read().showAbout.then(||
+				AboutElement::new()
+			))
 	}
 }
 

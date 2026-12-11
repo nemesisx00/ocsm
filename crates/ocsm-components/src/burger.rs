@@ -99,6 +99,12 @@ impl Component for OcsmMenu
 					
 					.child(
 						MenuButton::new()
+							.on_press(move |_| appState.write().showAbout = true)
+							.child(self.generateButton(t!("menu_about")))
+					)
+					
+					.child(
+						MenuButton::new()
 							.on_press({
 								let this = self.clone();
 								move |_| this.quitHandler()

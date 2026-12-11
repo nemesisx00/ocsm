@@ -31,6 +31,9 @@ pub struct AppState
 	
 	#[serde(skip)]
 	pub saveRequested: bool,
+	
+	#[serde(skip)]
+	pub showAbout: bool,
 }
 
 impl Default for AppState
@@ -46,6 +49,7 @@ impl Default for AppState
 			maxRecentSheets: 10,
 			recentSheets: Default::default(),
 			saveRequested: Default::default(),
+			showAbout: Default::default(),
 		};
 	}
 }

@@ -1,5 +1,16 @@
 appTitle = Open Character Sheet Manager
 
+# AboutElement
+about_tabDarkPack = Dark Pack
+about_tabOcsm = OCSM
+about_copyright = Copyright
+about_copyrightText = © 2021 Peter Lunneberg
+about_description = Open Character Sheet Manager (OCSM) is an open source cross-platform desktop application for conveniently managing TableTop RolePlaying Game (TTRPG) character sheets for a wide variety of game systems.
+about_license = License
+about_licenseText = GNU Affero General Public License Version 3
+about_sourceUrl = Source Code
+darkpack_disclaimer = Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.
+
 # HomeElement
 home_config = Settings
 home_newSheet = New Sheet
@@ -14,6 +25,7 @@ config_maxRecentSheets = Max Recent Sheets
 new_gameSystem = Game System
 
 # OcsmMenu
+menu_about = About
 menu_home = Home
 menu_loadSheet = Open
 menu_newSheet = New

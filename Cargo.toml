@@ -7,9 +7,9 @@ publish = false
 version = "0.2.0"
 
 [package.metadata.appimage]
-#assets = []
+#assets = [ "assets" ]
 desktop_entry = "ocsm.desktop"
-icon = "ocsm.png"
+icon = "assets/ocsm-icon.png"
 
 [dependencies]
 cofd = { workspace = true }
@@ -55,7 +55,7 @@ vtr2e = { package = "ocsm-vtr2e", path = "crates/ocsm-vtr2e", version = "0.2.0" 
 anyhow = "1"
 bytes = "1"
 directories = "5"
-freya = { version = "0.5", features = [ "i18n", "icons-lucide", "radio" ] }
+freya = { version = "0.5", features = [ "i18n", "icons-lucide", "markdown", "radio" ] }
 itertools = "0"
 jiff = { version = "1", features = [ "serde" ] }
 rfd = "0"
