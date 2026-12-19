@@ -275,6 +275,9 @@ pub fn appTheme() -> Theme {
 			width: Preference::Specific(Size::auto()),
 		}
 	);
+
+	cofd::configureTheme(&mut theme);
+	vtr2e::configureTheme(&mut theme);
 	
     return theme;
 }

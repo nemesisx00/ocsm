@@ -1,7 +1,7 @@
 use data::game::GameSystem;
 use data::traits::CharacterSheet;
 use freya::i18n::t;
-use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
+use freya::prelude::{ChildrenExt, Color, Component, ContainerSizeExt,
 	ContainerWithContentExt, Content, IntoElement, Size, rect, use_side_effect,
 	use_state};
 use freya::radio::RadioSliceMut;
@@ -12,6 +12,8 @@ use crate::data::{CofdSkills, CofdSkillsPhysical};
 #[derive(Clone, PartialEq)]
 pub struct CofdSkillsPhysicalElement<T: CharacterSheet + PartialEq + 'static>
 {
+	dotColor: Option<Color>,
+	dotFill: Option<Color>,
 	skills: RadioSliceMut<T, CofdSkills, GameSystem>,
 	traitMax: u64,
 }
@@ -52,41 +54,57 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdSkillsPhysicalEl
 			
 			.child(
 				DotsRow::new(t!("cofd_athletics"), athletics)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_brawl"), brawl)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_drive"), drive)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_firearms"), firearms)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_larceny"), larceny)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_stealth"), stealth)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_survival"), survival)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_weaponry"), weaponry)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			);
 	}
@@ -101,8 +119,22 @@ impl<T: CharacterSheet + PartialEq + 'static> CofdSkillsPhysicalElement<T>
 	{
 		return Self
 		{
+			dotColor: None,
+			dotFill: None,
 			skills: skills.into(),
 			traitMax: traitMax.into(),
 		};
+	}
+	
+	pub fn dotColor(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.dotColor = value.into();
+		return self;
+	}
+	
+	pub fn dotFill(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.dotFill = value.into();
+		return self;
 	}
 }

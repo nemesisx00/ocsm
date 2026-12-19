@@ -4,7 +4,7 @@ use freya::elements::extensions::{ChildrenExt, ContainerConstraintsExt,
 	ContainerSizeExt, ContainerWithContentExt};
 use freya::elements::label::label;
 use freya::elements::rect::rect;
-use freya::prelude::{Component, IntoElement, use_side_effect, use_state};
+use freya::prelude::{Color, Component, IntoElement, use_side_effect, use_state};
 use freya::radio::Writable;
 use freya::torin::alignment::Alignment;
 use freya::torin::size::Size;
@@ -12,6 +12,8 @@ use freya::torin::size::Size;
 #[derive(Clone, PartialEq)]
 pub struct DotsRow
 {
+	color: Option<Color>,
+	fill: Option<Color>,
 	label: String,
 	max: u64,
 	min: u64,
@@ -52,6 +54,8 @@ impl Component for DotsRow
 			
 			.child(
 				StatefulTrack::new(statefulValue)
+					.color(self.color)
+					.fill(self.fill)
 					.maximumValue(self.max)
 					.minimumValue(self.min)
 					.mode(StatefulMode::CircleOne)
@@ -66,11 +70,25 @@ impl DotsRow
 	{
 		return Self
 		{
+			color: None,
+			fill: None,
 			label: label.into(),
 			max: 5,
 			min: Default::default(),
 			value: value.into(),
 		};
+	}
+	
+	pub fn color(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.color = value.into();
+		return self;
+	}
+	
+	pub fn fill(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.fill = value.into();
+		return self;
 	}
 	
 	pub fn max(mut self, max: impl Into<u64>) -> Self

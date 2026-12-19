@@ -25,7 +25,7 @@ impl Component for DerivedTraitsElement
 	fn render(&self) -> impl IntoElement
 	{
 		let mut sheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
-
+		
 		let armor = use_state(|| sheet.read().armor.clone());
 		let mut beats: State<StatefulValue> = use_state(|| sheet.read().beats.into());
 		let mut defense = use_state(|| sheet.read().calculateDefense().to_string());

@@ -4,12 +4,13 @@ use data::constants::BorderColor;
 use data::enums::DataChannel;
 use data::game::GameSystem;
 use data::io::{loadFromAppData, saveToAppData};
-use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
-use freya::elements::extensions::{ContainerConstraintsExt, ContainerSizeExt,
-	DecorationExt, TextStyleExt};
+use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView,
+	define_theme, get_theme};
+use freya::elements::extensions::{BackgroundExt, ContainerConstraintsExt,
+	ContainerSizeExt, DecorationExt, TextStyleExt};
 use freya::elements::label::label;
 use freya::i18n::t;
-use freya::prelude::{Border, BorderAlignment, ChildrenExt, Component,
+use freya::prelude::{Border, BorderAlignment, ChildrenExt, Color, Component,
 	ContainerWithContentExt, Content, FontWeight, IntoElement, TextAlign,
 	WritableUtils, rect, use_side_effect, use_state};
 use freya::radio::{use_init_radio_station, use_radio};
@@ -29,6 +30,20 @@ use crate::components::traits::trackers::CofdTrackersElement;
 use crate::data::CofdSheet;
 use crate::metadata::CofdMetadata;
 
+define_theme!
+{
+    %[component]
+    pub CofdSheetElement
+    {
+        %[fields]
+        accent: Color,
+        background: Color,
+        color: Color,
+        dotColor: Color,
+        dotFill: Color,
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 enum TabNames
 {
@@ -40,7 +55,10 @@ enum TabNames
 }
 
 #[derive(Clone, PartialEq)]
-pub struct CofdSheetElement;
+pub struct CofdSheetElement
+{
+	theme: Option<CofdSheetElementThemePartial>,
+}
 
 impl Component for CofdSheetElement
 {
@@ -81,6 +99,15 @@ impl Component for CofdSheetElement
 		let tabSpacing = 25.0;
 		let bottomSpacerHeight = Size::px(100.0);
 		
+		let CofdSheetElementTheme
+		{
+			accent,
+            background,
+            color,
+            dotColor,
+            dotFill,
+        } = get_theme!(&self.theme, CofdSheetElementThemePreference, "cofd_sheet_element");
+		
 		use_side_effect(move || match saveToAppData::<CofdMetadata>(
 			CofdMetadata::FileName,
 			metadata.read().clone()
@@ -91,6 +118,8 @@ impl Component for CofdSheetElement
 		});
 		
 		return rect()
+			.background(background)
+			.color(color)
 			.content(Content::Flex)
 			.expanded()
 			.vertical()
@@ -98,6 +127,7 @@ impl Component for CofdSheetElement
 			
 			.child(
 				label()
+					.color(accent)
 					.font_size(24.0)
 					.font_weight(FontWeight::BOLD)
 					.min_height(Size::px(32.0))
@@ -106,11 +136,15 @@ impl Component for CofdSheetElement
 					.width(Size::flex(1.0))
 			)
 			
-			.child(CofdTraitsElement::new(
-				attributes,
-				skills,
-				CofdTrackersElement::new(),
-				sheet.read().traitMax())
+			.child(
+				CofdTraitsElement::new(
+					attributes,
+					skills,
+					CofdTrackersElement::new(),
+					sheet.read().traitMax(),
+				)
+					.dotColor(dotColor)
+					.dotFill(dotFill)
 			)
 			
 			.child(
@@ -206,7 +240,12 @@ impl Component for CofdSheetElement
 							.width(Size::flex(1.0))
 							
 							.child(CofdSpecialtiesElement::new(specialties))
-							.child(CofdMeritsElement::new(merits, metadataMerits, None))
+							
+							.child(
+								CofdMeritsElement::new(merits, metadataMerits, None)
+									.color(dotColor)
+									.fill(dotFill)
+							)
 							
 							.child(rect().height(bottomSpacerHeight.clone()))
 					)
@@ -241,8 +280,13 @@ impl Component for CofdSheetElement
 
 impl CofdSheetElement
 {
+	pub const ThemeKey: &str = "cofd_sheet_element";
+	
 	pub fn new() -> Self
 	{
-		return Self {};
+		return Self
+		{
+			theme: None,
+		};
 	}
 }

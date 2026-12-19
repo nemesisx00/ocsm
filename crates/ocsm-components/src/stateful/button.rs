@@ -3,15 +3,17 @@ use data::stateful::{StateValue, StatefulMode, StatefulValue};
 use freya::components::SvgViewer;
 use freya::elements::extensions::{ContainerPositionExt, EffectExt};
 use freya::icons::{self, lucide};
-use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
-	ContainerWithContentExt, EventHandler, EventHandlersExt, IntoElement, Position,
-	Size, rect};
+use freya::prelude::{ChildrenExt, Color, Component, ContainerSizeExt,
+	ContainerWithContentExt, EventHandler, EventHandlersExt, IntoElement,
+	Position, Size, rect};
 use freya::winit::window::CursorIcon;
 
 #[derive(Clone, PartialEq)]
 pub struct StatefulButton
 {
 	active: bool,
+	color: Option<Color>,
+	fill: Option<Color>,
 	height: Size,
 	index: u64,
 	innerHeight: Size,
@@ -56,7 +58,9 @@ impl Component for StatefulButton
 			Some(state) => Some(generateBaseIcon(
 				state,
 				self.innerHeight.clone(),
-				self.innerWidth.clone()
+				self.innerWidth.clone(),
+				self.color,
+				self.fill,
 			)),
 		};
 		
@@ -75,7 +79,11 @@ impl Component for StatefulButton
 			
 			.maybe_child((isSquare || showEmptyCircle).then(||
 				SvgViewer::new(empty)
-					.color(StatefulColorGrey)
+					.color(match self.color
+					{
+						None => StatefulColorGrey,
+						Some(color) => color,
+					})
 					.cursor(CursorIcon::Pointer)
 					.height(self.innerHeight.clone())
 					.width(self.innerWidth.clone())
@@ -86,7 +94,9 @@ impl Component for StatefulButton
 					generateBaseIcon(
 						StateValue::BoxTwo,
 						self.innerHeight.clone(),
-						self.innerWidth.clone()
+						self.innerWidth.clone(),
+						self.color,
+						self.fill,
 					)
 				)
 			)
@@ -109,6 +119,8 @@ impl StatefulButton
 		return Self
 		{
 			active: true,
+			color: None,
+			fill: None,
 			height: size.clone(),
 			index: index.into(),
 			innerHeight: size.clone(),
@@ -126,6 +138,18 @@ impl StatefulButton
 		return self;
 	}
 	
+	pub fn color(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.color = value.into();
+		return self;
+	}
+	
+	pub fn fill(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.fill = value.into();
+		return self;
+	}
+	
 	pub fn height(mut self, size: impl Into<Size>) -> Self
 	{
 		self.height = size.into();
@@ -139,7 +163,13 @@ impl StatefulButton
 	}
 }
 
-fn generateBaseIcon(state: StateValue, height: Size, width: Size) -> impl IntoElement
+fn generateBaseIcon(
+	state: StateValue,
+	height: Size,
+	width: Size,
+	color: Option<Color>,
+	fill: Option<Color>
+) -> impl IntoElement
 {
 	return rect()
 		.center()
@@ -160,14 +190,22 @@ fn generateBaseIcon(state: StateValue, height: Size, width: Size) -> impl IntoEl
 					.stroke_width(2.0),
 				
 				StateValue::CircleOne
-				| StateValue::CircleHalf => SvgViewer::new(icons::lucide::circle())
-					.fill(StatefulColorGrey),
+				| StateValue::CircleHalf => SvgViewer::new(icons::lucide::circle()),
 				
 				StateValue::CircleRed => SvgViewer::new(icons::lucide::circle())
 					.fill(StatefulColorRed),
 			}
-				.color(StatefulColorGrey)
+				.color(match color
+				{
+					None => StatefulColorGrey,
+					Some(color) => color,
+				})
 				.cursor(CursorIcon::Pointer)
+				.fill(match fill
+				{
+					None => StatefulColorGrey,
+					Some(color) => color,
+				})
 				.height(height)
 				.width(width)
 		);

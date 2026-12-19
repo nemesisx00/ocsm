@@ -8,13 +8,15 @@ use components::separator::Separator;
 use data::enums::DataChannel;
 use data::game::GameSystem;
 use data::io::{loadFromAppData, saveToAppData};
-use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView};
-use freya::elements::extensions::{ChildrenExt, ContainerConstraintsExt,
-	ContainerSizeExt, ContainerWithContentExt, TextStyleExt};
+use freya::components::{Button, ButtonLayoutThemePartialExt, ScrollView,
+	define_theme, get_theme};
+use freya::elements::extensions::{BackgroundExt, ChildrenExt,
+	ContainerConstraintsExt, ContainerSizeExt, ContainerWithContentExt,
+	TextStyleExt};
 use freya::elements::label::label;
 use freya::elements::rect::rect;
 use freya::i18n::t;
-use freya::prelude::{Component, FontWeight, IntoElement, TextAlign,
+use freya::prelude::{Color, Component, FontWeight, IntoElement, TextAlign,
 	WritableUtils, use_side_effect, use_state};
 use freya::radio::{use_init_radio_station, use_radio};
 use freya::torin::alignment::Alignment;
@@ -33,6 +35,20 @@ use crate::components::traits::{DerivedTraitsElement, TrackersElement};
 use crate::data::{DisciplineNames, Vtr2eSheet};
 use crate::metadata::Vtr2eMetadata;
 
+define_theme!
+{
+    %[component]
+    pub Vtr2eSheetElement
+    {
+        %[fields]
+        accent: Color,
+        background: Color,
+        color: Color,
+        dotColor: Color,
+        dotFill: Color,
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 enum TabNames
 {
@@ -45,7 +61,10 @@ enum TabNames
 }
 
 #[derive(Clone, PartialEq)]
-pub struct Vtr2eSheetElement;
+pub struct Vtr2eSheetElement
+{
+	theme: Option<Vtr2eSheetElementThemePartial>,
+}
 
 impl Component for Vtr2eSheetElement
 {
@@ -70,7 +89,7 @@ impl Component for Vtr2eSheetElement
 			
 			Ok(container) => container,
 		});
-
+		
 		let cofdMetadata = use_radio::<CofdMetadata, DataChannel>(DataChannel::Metadata);
 		let metadata = use_radio::<Vtr2eMetadata, DataChannel>(DataChannel::Metadata);
 		let sheet = use_radio::<Vtr2eSheet, GameSystem>(GameSystem::Vtr2e);
@@ -110,6 +129,15 @@ impl Component for Vtr2eSheetElement
 			.find(|d| d.name == DisciplineNames::ThebanSorcery && d.value > 0)
 			.is_some();
 		
+		let Vtr2eSheetElementTheme
+		{
+			accent,
+            background,
+            color,
+            dotColor,
+            dotFill,
+        } = get_theme!(&self.theme, Vtr2eSheetElementThemePreference, "vtr2e_sheet_element");
+		
 		use_side_effect(move || match saveToAppData::<Vtr2eMetadata>(
 			Vtr2eMetadata::FileName,
 			metadata.read().clone()
@@ -120,6 +148,8 @@ impl Component for Vtr2eSheetElement
 		});
 		
 		return rect()
+			.background(background)
+			.color(color)
 			.content(Content::Flex)
 			.expanded()
 			.vertical()
@@ -133,6 +163,7 @@ impl Component for Vtr2eSheetElement
 							
 							.child(
 								label()
+									.color(accent)
 									.font_size(24.0)
 									.font_weight(FontWeight::BOLD)
 									.min_height(Size::px(32.0))
@@ -141,11 +172,15 @@ impl Component for Vtr2eSheetElement
 									.width(Size::flex(1.0))
 							)
 							
-							.child(CofdTraitsElement::new(
-								attributes,
-								skills,
-								TrackersElement::new(),
-								sheet.read().traitMax())
+							.child(
+								CofdTraitsElement::new(
+									attributes,
+									skills,
+									TrackersElement::new(),
+									sheet.read().traitMax(),
+								)
+									.dotColor(dotColor)
+									.dotFill(dotFill)
 							)
 							
 							.child(Separator::new().width(Size::flex(1.0)))
@@ -252,7 +287,12 @@ impl Component for Vtr2eSheetElement
 									.width(Size::flex(1.0))
 									
 									.child(CofdSpecialtiesElement::new(specialties))
-									.child(CofdMeritsElement::new(merits, metadataMerits, cofdMerits))
+									
+									.child(
+										CofdMeritsElement::new(merits, metadataMerits, cofdMerits)
+											.color(dotColor)
+											.fill(dotFill)
+									)
 							))
 							
 							.maybe_child((TabNames::Inventory == currentTab()).then(||
@@ -283,8 +323,13 @@ impl Component for Vtr2eSheetElement
 
 impl Vtr2eSheetElement
 {
+	pub const ThemeKey: &str = "vtr2e_sheet_element";
+	
 	pub fn new() -> Self
 	{
-		return Self {};
+		return Self
+		{
+			theme: None,
+		};
 	}
 }
