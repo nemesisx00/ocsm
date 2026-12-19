@@ -15,6 +15,7 @@ icon = "assets/ocsm-icon.png"
 cofd = { workspace = true }
 components = { workspace = true }
 data = { workspace = true }
+dnd5e = { workspace = true }
 vtr2e = { workspace = true }
 
 anyhow = { workspace = true }
@@ -43,6 +44,7 @@ members = [
 	"crates/ocsm-cofd",
 	"crates/ocsm-components",
 	"crates/ocsm-data",
+	"crates/ocsm-dnd5e",
 	"crates/ocsm-vtr2e",
 ]
 
@@ -50,6 +52,7 @@ members = [
 cofd = { package = "ocsm-cofd", path = "crates/ocsm-cofd", version = "0.2.0" }
 components = { package = "ocsm-components", path = "crates/ocsm-components", version = "0.2.0" }
 data = { package = "ocsm-data", path = "crates/ocsm-data", version = "0.2.0" }
+dnd5e = { package = "ocsm-dnd5e", path = "crates/ocsm-dnd5e", version = "0.2.0" }
 vtr2e = { package = "ocsm-vtr2e", path = "crates/ocsm-vtr2e", version = "0.2.0" }
 
 anyhow = "1"
