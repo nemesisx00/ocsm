@@ -7,11 +7,11 @@ use data::stateful::{StatefulMode, StatefulValue};
 use data::traits::{CharacterSheet, MetadataContainer};
 use freya::components::{ContextMenu, ContextMenuViewer, Input};
 use freya::elements::extensions::{BackgroundExt, ChildrenExt, ContainerExt,
-	ContainerPositionExt, ContainerSizeExt, ContainerWithContentExt, DecorationExt,
-	EventHandlersExt, KeyExt};
+	ContainerPositionExt, ContainerSizeExt, ContainerWithContentExt,
+	DecorationExt, EventHandlersExt, KeyExt};
 use freya::elements::rect::rect;
 use freya::i18n::t;
-use freya::prelude::{Component, DiffKey, IntoElement, WritableUtils,
+use freya::prelude::{Color, Component, DiffKey, IntoElement, WritableUtils,
 	use_side_effect, use_state};
 use freya::radio::RadioSliceMut;
 use freya::torin::alignment::Alignment;
@@ -26,6 +26,8 @@ pub struct CofdMeritInput<
 	M: MetadataContainer + PartialEq + 'static
 >
 {
+	color: Option<Color>,
+	fill: Option<Color>,
 	index: usize,
 	key: DiffKey,
 	list: RadioSliceMut<T, Vec<Merit>, GameSystem>,
@@ -166,6 +168,8 @@ impl<
 					
 					.child(
 						StatefulTrack::new(dots)
+							.color(self.color)
+							.fill(self.fill)
 							.mode(StatefulMode::CircleOne)
 							.width(Size::flex(0.2))
 					)
@@ -206,10 +210,24 @@ impl<
 	{
 		return Self
 		{
+			color: None,
+			fill: None,
 			index: index.into(),
 			key: DiffKey::default(),
 			list: merits.into(),
 			metadata: metadata.into(),
 		};
+	}
+	
+	pub fn color(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.color = value.into();
+		return self;
+	}
+	
+	pub fn fill(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.fill = value.into();
+		return self;
 	}
 }

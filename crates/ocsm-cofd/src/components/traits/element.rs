@@ -4,7 +4,9 @@ use freya::elements::extensions::TextStyleExt;
 use freya::elements::label::label;
 use freya::elements::rect::Rect;
 use freya::i18n::t;
-use freya::prelude::{ChildrenExt, Component, ContainerSizeExt, ContainerWithContentExt, Content, Element, IntoElement, Size, TextAlign, rect};
+use freya::prelude::{ChildrenExt, Color, Component, ContainerSizeExt,
+	ContainerWithContentExt, Content, Element, IntoElement, Size, TextAlign,
+	rect};
 use freya::radio::RadioSliceMut;
 use freya::torin::alignment::Alignment;
 
@@ -18,6 +20,8 @@ use crate::data::{CofdAttributes, CofdSkills};
 pub struct CofdTraitsElement<T: CharacterSheet + PartialEq + 'static>
 {
 	attributes: RadioSliceMut<T, CofdAttributes, GameSystem>,
+	dotColor: Option<Color>,
+	dotFill: Option<Color>,
 	skills: RadioSliceMut<T, CofdSkills, GameSystem>,
 	traitMax: u64,
 	trackElement: Element,
@@ -55,10 +59,24 @@ impl<T: CharacterSheet + PartialEq + 'static> CofdTraitsElement<T>
 		return Self
 		{
 			attributes: attributes.into(),
+			dotColor: None,
+			dotFill: None,
 			skills: skills.into(),
 			trackElement: trackElement.into_element(),
 			traitMax: traitMax.into(),
 		};
+	}
+	
+	pub fn dotColor(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.dotColor = value.into();
+		return self;
+	}
+	
+	pub fn dotFill(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.dotFill = value.into();
+		return self;
 	}
 	
 	fn generateAttributes(&self) -> Vec<Rect>
@@ -97,9 +115,23 @@ impl<T: CharacterSheet + PartialEq + 'static> CofdTraitsElement<T>
 				.main_align(Alignment::SpaceEvenly)
 				.width(Size::flex(1.0))
 				
-				.child(CofdAttributesMentalElement::new(self.attributes.clone(), self.traitMax))
-				.child(CofdAttributesPhysicalElement::new(self.attributes.clone(), self.traitMax))
-				.child(CofdAttributesSocialElement::new(self.attributes.clone(), self.traitMax))
+				.child(
+					CofdAttributesMentalElement::new(self.attributes.clone(), self.traitMax)
+						.dotColor(self.dotColor)
+						.dotFill(self.dotFill)
+				)
+				
+				.child(
+					CofdAttributesPhysicalElement::new(self.attributes.clone(), self.traitMax)
+						.dotColor(self.dotColor)
+						.dotFill(self.dotFill)
+				)
+				
+				.child(
+					CofdAttributesSocialElement::new(self.attributes.clone(), self.traitMax)
+						.dotColor(self.dotColor)
+						.dotFill(self.dotFill)
+				)
 		];
 	}
 	
@@ -142,9 +174,23 @@ impl<T: CharacterSheet + PartialEq + 'static> CofdTraitsElement<T>
 				.main_align(Alignment::SpaceEvenly)
 				.width(Size::flex(1.0))
 				
-				.child(CofdSkillsMentalElement::new(self.skills.clone(), self.traitMax))
-				.child(CofdSkillsPhysicalElement::new(self.skills.clone(), self.traitMax))
-				.child(CofdSkillsSocialElement::new(self.skills.clone(), self.traitMax))
+				.child(
+					CofdSkillsMentalElement::new(self.skills.clone(), self.traitMax)
+						.dotColor(self.dotColor)
+						.dotFill(self.dotFill)
+				)
+				
+				.child(
+					CofdSkillsPhysicalElement::new(self.skills.clone(), self.traitMax)
+						.dotColor(self.dotColor)
+						.dotFill(self.dotFill)
+				)
+				
+				.child(
+					CofdSkillsSocialElement::new(self.skills.clone(), self.traitMax)
+						.dotColor(self.dotColor)
+						.dotFill(self.dotFill)
+				)
 		];
 	}
 }

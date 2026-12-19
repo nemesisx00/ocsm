@@ -1,5 +1,5 @@
 use data::stateful::{StatefulMode, StatefulValue};
-use freya::prelude::{Alignment, ChildrenExt, Component, ContainerSizeExt,
+use freya::prelude::{Alignment, ChildrenExt, Color, Component, ContainerSizeExt,
 	ContainerWithContentExt, Element, EventHandler, IntoElement, Size,
 	WritableUtils, rect, use_side_effect, use_state};
 use freya::radio::Writable;
@@ -11,7 +11,9 @@ pub struct StatefulTrack
 {
 	active: bool,
 	buttonsPerRow: u64,
+	color: Option<Color>,
 	crossAlign: Alignment,
+	fill: Option<Color>,
 	mainAlign: Alignment,
 	mode: StatefulMode,
 	rowCrossAlign: Alignment,
@@ -73,14 +75,21 @@ impl Component for StatefulTrack
 						let previous = value().value(mode, i);
 						value.write().set(mode, i, previous);
 						value.write().truncateMin(max(), min);
-				}
-			}).into());
+					}
+				},
+				self.color,
+				self.fill,
+			).into());
 		}
 		
 		// Make sure to add the last row
 		if !dots.is_empty()
 		{
-			rows.push(generateRow(dots, self.rowCrossAlign.clone(), self.rowMainAlign.clone()));
+			rows.push(generateRow(
+				dots,
+				self.rowCrossAlign.clone(),
+				self.rowMainAlign.clone()
+			));
 		}
 		
 		use_side_effect({
@@ -114,7 +123,9 @@ impl StatefulTrack
 		{
 			active: true,
 			buttonsPerRow: 5,
+			color: None,
 			crossAlign: Alignment::Center,
+			fill: None,
 			mainAlign: Default::default(),
 			mode: Default::default(),
 			rowCrossAlign: Alignment::Center,
@@ -130,6 +141,18 @@ impl StatefulTrack
 	pub fn active(mut self, active: impl Into<bool>) -> Self
 	{
 		self.active = active.into();
+		return self;
+	}
+	
+	pub fn color(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.color = value.into();
+		return self;
+	}
+	
+	pub fn fill(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.fill = value.into();
 		return self;
 	}
 	
@@ -199,12 +222,16 @@ fn generateDot(
 	value: impl Into<StatefulValue>,
 	mode: impl Into<StatefulMode>,
 	active: impl Into<bool>,
-	pressHandler: impl Into<EventHandler<u64>>
+	pressHandler: impl Into<EventHandler<u64>>,
+	color: impl Into<Option<Color>>,
+	fill: impl Into<Option<Color>>,
 ) -> Element
 {
 	let dotSize = Size::px(18.0);
 	return StatefulButton::new(i, mode.into(), value, pressHandler)
 		.active(active.into())
+		.color(color.into())
+		.fill(fill.into())
 		.height(dotSize.clone())
 		.width(dotSize)
 		.into();

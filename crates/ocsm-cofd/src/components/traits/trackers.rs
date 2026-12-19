@@ -1,6 +1,7 @@
 use components::stateful::StatefulTrack;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
+use freya::components::get_theme;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt};
 use freya::elements::rect::rect;
@@ -11,10 +12,15 @@ use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::size::Size;
 
+use crate::components::{CofdSheetElementTheme, CofdSheetElementThemePartial,
+	CofdSheetElementThemePreference};
 use crate::data::CofdSheet;
 
 #[derive(Clone, PartialEq)]
-pub struct CofdTrackersElement;
+pub struct CofdTrackersElement
+{
+	theme: Option<CofdSheetElementThemePartial>,
+}
 
 impl Component for CofdTrackersElement
 {
@@ -30,6 +36,15 @@ impl Component for CofdTrackersElement
 		
 		let buttonsPerRow = 10u64;
 		let integrityMax = 10u64;
+		
+		let CofdSheetElementTheme
+		{
+			accent: _accent,
+            background: _background,
+            color: _color,
+            dotColor,
+            dotFill,
+        } = get_theme!(&self.theme, CofdSheetElementThemePreference, "cofd_sheet_element");
 		
 		use_side_effect(move || healthMax.set_if_modified(sheet.read().calculateMaxHealth()));
 		use_side_effect(move || willpowerMax.set_if_modified(sheet.read().calculateMaxWillpower()));
@@ -57,6 +72,8 @@ impl Component for CofdTrackersElement
 					.child(
 						StatefulTrack::new(health)
 							.buttonsPerRow(buttonsPerRow)
+							.color(dotColor)
+							.fill(dotFill)
 							.mode(StatefulMode::BoxThree)
 							.maximumValue(healthMax())
 							.rowMainAlign(Alignment::Center)
@@ -76,6 +93,8 @@ impl Component for CofdTrackersElement
 					.child(
 						StatefulTrack::new(willpower)
 							.buttonsPerRow(buttonsPerRow)
+							.color(dotColor)
+							.fill(dotFill)
 							.mode(StatefulMode::BoxOne)
 							.maximumValue(willpowerMax())
 							.rowMainAlign(Alignment::Center)
@@ -95,6 +114,8 @@ impl Component for CofdTrackersElement
 					.child(
 						StatefulTrack::new(integrity)
 							.buttonsPerRow(buttonsPerRow)
+							.color(dotColor)
+							.fill(dotFill)
 							.mode(StatefulMode::CircleOne)
 							.maximumValue(integrityMax)
 							.rowMainAlign(Alignment::Center)
@@ -107,6 +128,9 @@ impl CofdTrackersElement
 {
 	pub fn new() -> Self
 	{
-		return Self {};
+		return Self
+		{
+			theme: None,
+		};
 	}
 }

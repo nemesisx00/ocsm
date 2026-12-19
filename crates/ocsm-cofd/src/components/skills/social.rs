@@ -1,7 +1,7 @@
 use data::game::GameSystem;
 use data::traits::CharacterSheet;
 use freya::i18n::t;
-use freya::prelude::{ChildrenExt, Component, ContainerSizeExt,
+use freya::prelude::{ChildrenExt, Color, Component, ContainerSizeExt,
 	ContainerWithContentExt, Content, IntoElement, Size, rect, use_side_effect,
 	use_state};
 use freya::radio::RadioSliceMut;
@@ -12,6 +12,8 @@ use crate::data::{CofdSkills, CofdSkillsSocial};
 #[derive(Clone, PartialEq)]
 pub struct CofdSkillsSocialElement<T: CharacterSheet + PartialEq + 'static>
 {
+	dotColor: Option<Color>,
+	dotFill: Option<Color>,
 	skills: RadioSliceMut<T, CofdSkills, GameSystem>,
 	traitMax: u64,
 }
@@ -52,41 +54,57 @@ impl<T: CharacterSheet + PartialEq + 'static> Component for CofdSkillsSocialElem
 			
 			.child(
 				DotsRow::new(t!("cofd_animalKen"), animalKen)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_empathy"), empathy)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_expression"), expression)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_intimidation"), intimidation)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_persuasion"), persuasion)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_socialize"), socialize)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_streetwise"), streetwise)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			)
 			
 			.child(
 				DotsRow::new(t!("cofd_subterfuge"), subterfuge)
+					.color(self.dotColor)
+					.fill(self.dotFill)
 					.max(self.traitMax)
 			);
 	}
@@ -101,8 +119,22 @@ impl<T: CharacterSheet + PartialEq + 'static> CofdSkillsSocialElement<T>
 	{
 		return Self
 		{
+			dotColor: None,
+			dotFill: None,
 			skills: skills.into(),
 			traitMax: traitMax.into(),
 		};
+	}
+	
+	pub fn dotColor(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.dotColor = value.into();
+		return self;
+	}
+	
+	pub fn dotFill(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.dotFill = value.into();
+		return self;
 	}
 }

@@ -1,6 +1,7 @@
 use components::stateful::StatefulTrack;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
+use freya::components::get_theme;
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, TextStyleExt};
 use freya::elements::label::label;
@@ -12,10 +13,15 @@ use freya::radio::use_radio;
 use freya::torin::alignment::Alignment;
 use freya::torin::size::Size;
 
+use crate::components::{Vtr2eSheetElementTheme, Vtr2eSheetElementThemePartial,
+	Vtr2eSheetElementThemePreference};
 use crate::data::Vtr2eSheet;
 
 #[derive(Clone, PartialEq)]
-pub struct TrackersElement;
+pub struct TrackersElement
+{
+	theme: Option<Vtr2eSheetElementThemePartial>,
+}
 
 impl Component for TrackersElement
 {
@@ -31,6 +37,15 @@ impl Component for TrackersElement
 		let mut vitaeMax = use_state(|| sheet.read().maxVitae().0);
 		let willpower = use_state(|| StatefulValue::from(sheet.read().willpower));
 		let mut willpowerMax = use_state(|| sheet.read().calculateMaxWillpower());
+		
+		let Vtr2eSheetElementTheme
+		{
+			accent: _accent,
+            background: _background,
+            color: _color,
+            dotColor,
+            dotFill,
+        } = get_theme!(&self.theme, Vtr2eSheetElementThemePreference, "vtr2e_sheet_element");
 		
 		use_side_effect(move || healthMax.set_if_modified(sheet.read().calculateMaxHealth()));
 		use_side_effect(move || vitaeMax.set_if_modified(sheet.read().maxVitae().0));
@@ -75,6 +90,8 @@ impl Component for TrackersElement
 							.child(
 								StatefulTrack::new(health)
 									.buttonsPerRow(buttonsPerRow)
+									.color(dotColor)
+									.fill(dotFill)
 									.mode(StatefulMode::BoxThree)
 									.maximumValue(healthMax())
 									.rowMainAlign(Alignment::Center)
@@ -98,6 +115,8 @@ impl Component for TrackersElement
 							.child(
 								StatefulTrack::new(bloodPotency)
 									.buttonsPerRow(buttonsPerRow)
+									.color(dotColor)
+									.fill(dotFill)
 									.mode(StatefulMode::CircleOne)
 									.maximumValue(fixedMax)
 									.rowMainAlign(Alignment::Center)
@@ -122,7 +141,9 @@ impl Component for TrackersElement
 					.child(
 						StatefulTrack::new(vitae)
 							.buttonsPerRow(15u64)
-							.mode(StatefulMode::BoxOne)
+							.color(dotColor)
+							.fill(dotFill)
+							.mode(StatefulMode::CircleOne)
 							.maximumValue(vitaeMax())
 							.rowMainAlign(Alignment::Center)
 							.spacer(true)
@@ -152,6 +173,8 @@ impl Component for TrackersElement
 							.child(
 								StatefulTrack::new(willpower)
 									.buttonsPerRow(buttonsPerRow)
+									.color(dotColor)
+									.fill(dotFill)
 									.mode(StatefulMode::BoxOne)
 									.maximumValue(willpowerMax())
 									.rowMainAlign(Alignment::Center)
@@ -175,6 +198,8 @@ impl Component for TrackersElement
 							.child(
 								StatefulTrack::new(humanity)
 									.buttonsPerRow(buttonsPerRow)
+									.color(dotColor)
+									.fill(dotFill)
 									.mode(StatefulMode::CircleOne)
 									.maximumValue(fixedMax)
 									.rowMainAlign(Alignment::Center)
@@ -188,6 +213,9 @@ impl TrackersElement
 {
 	pub fn new() -> Self
 	{
-		return Self {};
+		return Self
+		{
+			theme: None,
+		};
 	}
 }

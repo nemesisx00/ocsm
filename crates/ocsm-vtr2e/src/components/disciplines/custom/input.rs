@@ -4,7 +4,7 @@ use data::constants::{BackgroundColor, ButtonBackgroundColor};
 use data::enums::DataChannel;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
-use freya::components::{ContextMenu, Input};
+use freya::components::{ContextMenu, Input, get_theme};
 use freya::elements::extensions::{BackgroundExt, ChildrenExt, ContainerExt,
 	ContainerSizeExt, ContainerWithContentExt, DecorationExt, EventHandlersExt,
 	KeyExt};
@@ -17,6 +17,8 @@ use freya::torin::alignment::Alignment;
 use freya::torin::content::Content;
 use freya::torin::size::Size;
 
+use crate::components::{Vtr2eSheetElementTheme, Vtr2eSheetElementThemePartial,
+	Vtr2eSheetElementThemePreference};
 use crate::data::Vtr2eSheet;
 use crate::metadata::Vtr2eMetadata;
 
@@ -25,6 +27,7 @@ pub struct CustomDisciplineInput
 {
 	index: usize,
 	key: DiffKey,
+	theme: Option<Vtr2eSheetElementThemePartial>,
 }
 
 impl Component for CustomDisciplineInput
@@ -45,6 +48,15 @@ impl Component for CustomDisciplineInput
 		let mut contextMenu = use_state(|| false);
 		let mut hover = use_state(|| false);
 		let mut updateMetadata = use_state(|| false);
+		
+		let Vtr2eSheetElementTheme
+		{
+			accent: _accent,
+            background: _background,
+            color: _color,
+            dotColor,
+            dotFill,
+        } = get_theme!(&self.theme, Vtr2eSheetElementThemePreference, "vtr2e_sheet_element");
 		
 		use_side_effect({
 			let index = self.index;
@@ -152,6 +164,8 @@ impl Component for CustomDisciplineInput
 					
 					.child(
 						StatefulTrack::new(value)
+							.color(dotColor)
+							.fill(dotFill)
 							.mode(StatefulMode::CircleOne)
 							.rowMainAlign(Alignment::Center)
 							.width(Size::px(125.0))
@@ -183,6 +197,7 @@ impl CustomDisciplineInput
 		{
 			index: index.into(),
 			key: Default::default(),
+			theme: None,
 		};
 	}
 }

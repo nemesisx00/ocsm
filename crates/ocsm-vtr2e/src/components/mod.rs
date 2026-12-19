@@ -5,4 +5,4 @@ mod rituals;
 mod sheet;
 mod traits;
 
-pub use sheet::Vtr2eSheetElement;
+pub use sheet::*;

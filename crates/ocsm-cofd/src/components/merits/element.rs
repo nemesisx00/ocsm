@@ -8,7 +8,7 @@ use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 use freya::elements::rect::rect;
 use freya::i18n::t;
 use freya::icons::lucide;
-use freya::prelude::{Component, IntoElement, use_state};
+use freya::prelude::{Color, Component, IntoElement, use_state};
 use freya::radio::RadioSliceMut;
 use freya::torin::size::Size;
 
@@ -23,6 +23,8 @@ pub struct CofdMeritsElement<
 {
 	list: RadioSliceMut<T, Vec<Merit>, GameSystem>,
 	cofdMetadata: Option<Vec<Merit>>,
+	color: Option<Color>,
+	fill: Option<Color>,
 	metadata: RadioSliceMut<M, Vec<Merit>, DataChannel>,
 }
 
@@ -120,11 +122,16 @@ impl<
 			))
 			
 			.children(list
-				.map(|(i, _)| CofdMeritInput::new(
-					i,
-					self.list.clone(),
-					self.metadata.clone(),
-				).key(i))
+				.map(|(i, _)| {
+					CofdMeritInput::new(
+						i,
+						self.list.clone(),
+						self.metadata.clone(),
+					)
+						.color(self.color)
+						.fill(self.fill)
+						.key(i)
+				})
 			);
 	}
 }
@@ -144,7 +151,21 @@ impl<
 		{
 			list: merits.into(),
 			cofdMetadata: cofdMetadata.into(),
+			color: None,
+			fill: None,
 			metadata: metadata.into(),
 		};
+	}
+	
+	pub fn color(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.color = value.into();
+		return self;
+	}
+	
+	pub fn fill(mut self, value: impl Into<Option<Color>>) -> Self
+	{
+		self.fill = value.into();
+		return self;
 	}
 }

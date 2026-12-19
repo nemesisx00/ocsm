@@ -1,8 +1,8 @@
 use components::stateful::StatefulTrack;
 use data::game::GameSystem;
 use data::stateful::{StatefulMode, StatefulValue};
-use freya::components::{MenuItem, ScrollView, Select,
-	SelectThemePartialExt};
+use freya::components::{MenuItem, ScrollView, Select, SelectThemePartialExt,
+	get_theme};
 use freya::elements::extensions::{ChildrenExt, ContainerSizeExt,
 	ContainerWithContentExt, KeyExt};
 use freya::elements::rect::rect;
@@ -14,6 +14,8 @@ use freya::torin::content::Content;
 use freya::torin::size::Size;
 use strum::IntoEnumIterator;
 
+use crate::components::{Vtr2eSheetElementTheme, Vtr2eSheetElementThemePartial,
+	Vtr2eSheetElementThemePreference};
 use crate::data::{DisciplineNames, Vtr2eSheet};
 
 #[derive(Clone, PartialEq)]
@@ -21,6 +23,7 @@ pub struct DisciplineInput
 {
 	index: usize,
 	key: DiffKey,
+	theme: Option<Vtr2eSheetElementThemePartial>,
 }
 
 impl Component for DisciplineInput
@@ -52,6 +55,15 @@ impl Component for DisciplineInput
 			None => 0,
 			Some((i, _)) => i,
 		});
+		
+		let Vtr2eSheetElementTheme
+		{
+			accent: _accent,
+            background: _background,
+            color: _color,
+            dotColor,
+            dotFill,
+        } = get_theme!(&self.theme, Vtr2eSheetElementThemePreference, "vtr2e_sheet_element");
 		
 		use_side_effect({
 			let index = self.index;
@@ -100,6 +112,8 @@ impl Component for DisciplineInput
 			
 			.child(
 				StatefulTrack::new(value)
+					.color(dotColor)
+					.fill(dotFill)
 					.mode(StatefulMode::CircleOne)
 					.rowMainAlign(Alignment::Center)
 					.width(Size::px(125.0))
@@ -123,6 +137,7 @@ impl DisciplineInput
 		{
 			index: index.into(),
 			key: Default::default(),
+			theme: None,
 		};
 	}
 }
