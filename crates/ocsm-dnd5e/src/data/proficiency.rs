@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use strum_macros::AsRefStr;
 
-#[derive(AsRefStr, Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[derive(AsRefStr, Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, PartialOrd, Ord, Serialize)]
 pub enum Dnd5eProficiency
 {
 	#[default]

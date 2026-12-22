@@ -6,7 +6,6 @@ publish = false
 version = "0.2.0"
 
 [dependencies]
-cofd = { workspace = true }
 components = { workspace = true }
 data = { workspace = true }
 

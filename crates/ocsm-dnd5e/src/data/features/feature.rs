@@ -2,14 +2,16 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-use super::{Dnd5eFeatureEffect, Dnd5eFeatureRequirement};
+use crate::data::Dnd5eTraitEffect;
+
+use super::Dnd5eFeatureRequirement;
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 pub struct Dnd5eFeature
 {
 	pub name: String,
 	pub description: String,
-	pub effects: Vec<Dnd5eFeatureEffect>,
+	pub effects: Vec<Dnd5eTraitEffect>,
 	pub requirements: Vec<Dnd5eFeatureRequirement>,
 }
 

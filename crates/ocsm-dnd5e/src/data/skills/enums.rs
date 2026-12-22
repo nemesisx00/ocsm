@@ -3,7 +3,7 @@ use strum_macros::AsRefStr;
 
 use crate::data::abilities::Dnd5eAbility;
 
-#[derive(AsRefStr, Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[derive(AsRefStr, Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, PartialOrd, Ord, Serialize)]
 pub enum Dnd5eSkillName
 {
 	#[default]

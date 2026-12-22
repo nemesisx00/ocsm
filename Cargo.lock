@@ -3195,7 +3195,6 @@ dependencies = [
  "freya",
  "itertools 0.14.0",
  "jiff 1.1.0",
- "ocsm-cofd",
  "ocsm-components",
  "ocsm-data",
  "rfd 0.17.2",
